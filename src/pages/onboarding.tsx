@@ -22,6 +22,7 @@ import { useContent } from '@/lib/content/providers';
 import { useFreeLoader } from '@/lib/content/providers/useFreeLoader';
 import { useEnhancedFormUrlState } from '@/lib/urlstate/useEnhancedFormUrlState';
 import { getClientTimezone } from '@/lib/utility/timezone-detection';
+import { createConfiguration } from '@/lib/onboard/create-configuration';
 
 type OnboardingPageData = {
   charity: CharityPrincipalRes;
@@ -66,9 +67,9 @@ export default function OnboardingPage({ initial }: OnboardingPageProps) {
       defaultCharityId: state.charityId,
     };
 
-    const result = await api.alcohol.zinc.api.vConfigurationCreate2({ version: '1.0' }, payload);
+    const result = await createConfiguration(api.alcohol.zinc.api, payload);
 
-    result.match({
+    await result.match({
       ok: async () => {
         track(TrackingEvents.Onboarding.Submit.Success);
         // After creating config, refresh tokens so access token claims include configuration_id
