@@ -1,3 +1,11 @@
+## [1.44.1](https://github.com/AtomiCloud/alcohol.argon/compare/v1.44.0...v1.44.1) (2026-11-30)
+
+
+### 🐛 Bug Fixes 🐛
+
+* finish onboarding when the configuration already exists ([0a97cc3](https://github.com/AtomiCloud/alcohol.argon/commit/0a97cc3a3a04f5486907f90ac61d0e821da36db7))
+* finish onboarding when the configuration already exists (LT-09) ([#116](https://github.com/AtomiCloud/alcohol.argon/issues/116)) ([16bf41a](https://github.com/AtomiCloud/alcohol.argon/commit/16bf41a026d1b40e1b089442e55f1ed9d2c29846))
+
 ## [1.44.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.43.0...v1.44.0) (2026-11-28)
 
 
