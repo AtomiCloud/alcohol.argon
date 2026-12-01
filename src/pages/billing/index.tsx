@@ -333,8 +333,8 @@ export default function BillingPage({ initial }: BillingPageProps) {
                 description={
                   otherIsUpgrade ? (
                     <span>
-                      You'll be charged {formatUsdCents(TIER_PRICING[otherTier].launchCents)} now and your billing
-                      period restarts today.
+                      You'll pay the difference for the rest of this billing period now. Your plan still renews on{' '}
+                      {formatDate(sub.periodEnd)}, then at {formatUsdCents(TIER_PRICING[otherTier].launchCents)}/month.
                     </span>
                   ) : (
                     <span>
