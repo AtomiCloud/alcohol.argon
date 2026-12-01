@@ -1,3 +1,11 @@
+## [1.44.2](https://github.com/AtomiCloud/alcohol.argon/compare/v1.44.1...v1.44.2) (2026-12-01)
+
+
+### 🐛 Bug Fixes 🐛
+
+* say upgrades charge the difference and keep the renewal date ([34fe63a](https://github.com/AtomiCloud/alcohol.argon/commit/34fe63ab652fecd5ea82f7e13e6f10357369191c))
+* say upgrades charge the difference and keep the renewal date ([#117](https://github.com/AtomiCloud/alcohol.argon/issues/117)) ([efbe609](https://github.com/AtomiCloud/alcohol.argon/commit/efbe6096957429b60b7faaa101afa3ee81f54d81))
+
 ## [1.44.1](https://github.com/AtomiCloud/alcohol.argon/compare/v1.44.0...v1.44.1) (2026-11-30)
 
 
