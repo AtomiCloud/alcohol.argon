@@ -57,6 +57,12 @@ describe('/pricing plan limits', () => {
     expect(ultimate.length).toBeGreaterThan(0);
   });
 
+  it('lists 2 / 10 / 50 friend challenges at a time, apart from habits', () => {
+    expect(free).toContain('>2 friend challenges at a time, on top of your habits<');
+    expect(pro).toContain('>10 friend challenges at a time, on top of your habits<');
+    expect(ultimate).toContain('>50 friend challenges at a time, on top of your habits<');
+  });
+
   it('lists 3 / 5 / 10 skips a month', () => {
     expect(free).toContain('>3 skips a month<');
     expect(pro).toContain('>5 skips a month<');
