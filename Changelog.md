@@ -6,6 +6,14 @@
 * add the circle link page for people without the app ([e51e114](https://github.com/AtomiCloud/alcohol.argon/commit/e51e11493ef996c77a7103cf0b5c9c5d61a40481))
 * add the circle link page for people without the app ([#118](https://github.com/AtomiCloud/alcohol.argon/issues/118)) ([e80cc01](https://github.com/AtomiCloud/alcohol.argon/commit/e80cc01450ffc3b276f44113f25196f871f35acf)), closes [#7](https://github.com/AtomiCloud/alcohol.argon/issues/7)
 
+## [1.45.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.44.2...v1.45.0) (2026-12-18)
+
+
+### ✨ Features ✨
+
+* add the circle link page for people without the app ([e51e114](https://github.com/AtomiCloud/alcohol.argon/commit/e51e11493ef996c77a7103cf0b5c9c5d61a40481))
+* add the circle link page for people without the app ([#118](https://github.com/AtomiCloud/alcohol.argon/issues/118)) ([e80cc01](https://github.com/AtomiCloud/alcohol.argon/commit/e80cc01450ffc3b276f44113f25196f871f35acf)), closes [#7](https://github.com/AtomiCloud/alcohol.argon/issues/7)
+
 ## [1.44.2](https://github.com/AtomiCloud/alcohol.argon/compare/v1.44.1...v1.44.2) (2026-12-01)
 
 
