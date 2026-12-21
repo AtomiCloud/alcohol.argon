@@ -86,7 +86,7 @@ export default function CircleInvitePage({ code, preview }: Props) {
       <section className="flex min-h-[60vh] items-center justify-center px-4 py-12">
         <Card className="w-full max-w-md text-center">
           <CardHeader className="items-center">
-            <Image src="/mascot.svg" alt={`${appName} mascot`} width={96} height={96} className="mx-auto mb-4" />
+            <Image src="/mascot.png" alt={`${appName} mascot`} width={96} height={96} className="mx-auto mb-4" />
             <CardTitle>{preview ? `Join ${preview.circleName}` : 'You’re invited to join a circle'}</CardTitle>
             <CardDescription>
               A circle is up to 10 friends who do a habit together. Nobody wins or loses: the team streak grows when

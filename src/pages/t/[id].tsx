@@ -30,7 +30,7 @@ export default function NfcTagLandingPage() {
       <section className="flex min-h-[60vh] items-center justify-center px-4 py-12">
         <Card className="w-full max-w-md text-center">
           <CardHeader className="items-center">
-            <Image src="/mascot.svg" alt={`${appName} mascot`} width={96} height={96} className="mx-auto mb-4" />
+            <Image src="/mascot.png" alt={`${appName} mascot`} width={96} height={96} className="mx-auto mb-4" />
             <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
               <Nfc className="h-5 w-5 text-primary" aria-hidden />
             </div>

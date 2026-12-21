@@ -138,7 +138,7 @@ export function usePaymentConsent(options?: UsePaymentConsentOptions): UsePaymen
             // 'scheduled' → subscription consent, anything else → penalty consent.
             merchant_trigger_reason: purpose === 'subscription' ? 'scheduled' : 'unscheduled',
           },
-          logoUrl: 'https://lazytax.club/logo-source.svg',
+          logoUrl: 'https://lazytax.club/logo-source.png',
           successUrl: callbackUrl,
         });
       } catch (error) {

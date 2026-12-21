@@ -10,16 +10,16 @@ export default defineConfig({
       ...preset.maskable,
       resizeOptions: {
         fit: 'contain',
-        background: '#1e40af',
+        background: '#FFF2DA',
       },
     },
     apple: {
       ...preset.apple,
       resizeOptions: {
         fit: 'contain',
-        background: '#1e40af',
+        background: '#FFF2DA',
       },
     },
   },
-  images: ['public/logo-source.svg'],
+  images: ['public/logo-source.png'],
 });
