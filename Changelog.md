@@ -1,3 +1,11 @@
+## [1.45.1](https://github.com/AtomiCloud/alcohol.argon/compare/v1.45.0...v1.45.1) (2026-12-21)
+
+
+### 🐛 Bug Fixes 🐛
+
+* use Perch icon and Wisp mascot in web assets ([83803f6](https://github.com/AtomiCloud/alcohol.argon/commit/83803f65079a81b71f5d7eec895fc16a458906b2))
+* use Perch icon and Wisp mascot in web assets ([#120](https://github.com/AtomiCloud/alcohol.argon/issues/120)) ([1c14a2a](https://github.com/AtomiCloud/alcohol.argon/commit/1c14a2ab3f5e4e1c47bde89f18a64da3ad9e4c1a)), closes [#FFF2](https://github.com/AtomiCloud/alcohol.argon/issues/FFF2) [#1e40](https://github.com/AtomiCloud/alcohol.argon/issues/1e40)
+
 ## [1.45.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.44.2...v1.45.0) (2026-12-18)
 
 
