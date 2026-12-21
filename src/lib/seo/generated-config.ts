@@ -72,9 +72,9 @@ function buildSeoConfig(common: CommonConfig): DefaultSeoProps {
       },
       {
         rel: 'icon',
-        href: '/logo-source.svg',
-        sizes: 'any',
-        type: 'image/svg+xml',
+        href: '/logo-source.png',
+        sizes: '512x512',
+        type: 'image/png',
       },
       {
         rel: 'apple-touch-icon',

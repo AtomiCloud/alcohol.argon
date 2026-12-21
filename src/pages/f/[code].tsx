@@ -37,7 +37,7 @@ export default function FriendInvitePage({ code }: Props) {
       <section className="flex min-h-[60vh] items-center justify-center px-4 py-12">
         <Card className="w-full max-w-md text-center">
           <CardHeader className="items-center">
-            <Image src="/mascot.svg" alt={`${appName} mascot`} width={96} height={96} className="mx-auto mb-4" />
+            <Image src="/mascot.png" alt={`${appName} mascot`} width={96} height={96} className="mx-auto mb-4" />
             <CardTitle>You&apos;re invited to be friends on {appName}</CardTitle>
             <CardDescription>
               Friends on {appName} can be told when one of you misses a habit, so you keep each other honest.

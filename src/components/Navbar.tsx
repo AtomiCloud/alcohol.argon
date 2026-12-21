@@ -28,7 +28,7 @@ export function Navbar() {
           <div className="flex items-center space-x-3">
             <Link href={logoHref} className="flex items-center space-x-3" aria-label="LazyTax home">
               <Image
-                src="/logo-source.svg"
+                src="/logo-source.png"
                 alt="LazyTax logo"
                 width={120}
                 height={28}

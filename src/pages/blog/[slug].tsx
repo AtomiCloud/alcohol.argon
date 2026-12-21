@@ -33,7 +33,7 @@ export default function BlogPostPage({ post, relatedPosts }: BlogPostPageProps) 
       name: 'LazyTax',
       logo: {
         '@type': 'ImageObject',
-        url: 'https://lazytax.club/logo-source.svg',
+        url: 'https://lazytax.club/logo-source.png',
       },
     },
     keywords: post.seoKeywords.join(', '),
