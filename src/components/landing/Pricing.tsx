@@ -135,6 +135,7 @@ export default function Pricing({ plans = null }: { plans?: CatalogPlan[] | null
             <CardContent className="text-slate-700 dark:text-slate-300 mt-auto">
               <ul className="list-disc pl-5 space-y-1.5 text-sm">
                 <li>2 habits with streak tracking</li>
+                <li>2 friend challenges at a time, on top of your habits</li>
                 <li>Optional stakes (you control amount)</li>
                 <SkipsItem tier="free" />
                 <FreezeItem plans={plans} tier="free" />
@@ -173,6 +174,7 @@ export default function Pricing({ plans = null }: { plans?: CatalogPlan[] | null
             <CardContent className="text-slate-700 dark:text-slate-300 mt-auto">
               <ul className="list-disc pl-5 space-y-1.5 text-sm">
                 <li>Up to 10 habits</li>
+                <li>10 friend challenges at a time, on top of your habits</li>
                 <SkipsItem tier="pro" />
                 <VacationsItem tier="pro" />
                 <FreezeItem plans={plans} tier="pro" />
@@ -229,6 +231,7 @@ export default function Pricing({ plans = null }: { plans?: CatalogPlan[] | null
             <CardContent className="text-slate-700 dark:text-slate-300 mt-auto">
               <ul className="list-disc pl-5 space-y-1.5 text-sm">
                 <li>Unlimited habits</li>
+                <li>50 friend challenges at a time, on top of your habits</li>
                 <SkipsItem tier="ultimate" />
                 <VacationsItem tier="ultimate" />
                 <FreezeItem plans={plans} tier="ultimate" />
