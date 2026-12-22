@@ -1,3 +1,11 @@
+## [1.46.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.45.1...v1.46.0) (2026-12-22)
+
+
+### ✨ Features ✨
+
+* raise habit limits to 5 on Free and 15 on Pro ([1c4d01a](https://github.com/AtomiCloud/alcohol.argon/commit/1c4d01a940ce456d8c4fbd009884de115ca40fb4))
+* raise habit limits to 5 on Free and 15 on Pro ([#121](https://github.com/AtomiCloud/alcohol.argon/issues/121)) ([3b301ec](https://github.com/AtomiCloud/alcohol.argon/commit/3b301ecd954171a32c5b9d5fca1a3b0d5eaa1e92))
+
 ## [1.45.1](https://github.com/AtomiCloud/alcohol.argon/compare/v1.45.0...v1.45.1) (2026-12-21)
 
 
