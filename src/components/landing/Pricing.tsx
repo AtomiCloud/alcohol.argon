@@ -134,7 +134,7 @@ export default function Pricing({ plans = null }: { plans?: CatalogPlan[] | null
             </CardHeader>
             <CardContent className="text-slate-700 dark:text-slate-300 mt-auto">
               <ul className="list-disc pl-5 space-y-1.5 text-sm">
-                <li>2 habits with streak tracking</li>
+                <li>5 habits with streak tracking</li>
                 <li>Optional stakes (you control amount)</li>
                 <SkipsItem tier="free" />
                 <FreezeItem plans={plans} tier="free" />
@@ -172,7 +172,7 @@ export default function Pricing({ plans = null }: { plans?: CatalogPlan[] | null
             </CardHeader>
             <CardContent className="text-slate-700 dark:text-slate-300 mt-auto">
               <ul className="list-disc pl-5 space-y-1.5 text-sm">
-                <li>Up to 10 habits</li>
+                <li>Up to 15 habits</li>
                 <SkipsItem tier="pro" />
                 <VacationsItem tier="pro" />
                 <FreezeItem plans={plans} tier="pro" />
