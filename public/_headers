@@ -17,4 +17,8 @@
   Cache-Control: public,max-age=86400
 
 /*.webp
-  Cache-Control: public,max-age=86400 
+  Cache-Control: public,max-age=86400
+
+/images/email/*.woff2
+  Access-Control-Allow-Origin: *
+  Cache-Control: public,max-age=86400
