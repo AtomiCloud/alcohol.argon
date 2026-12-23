@@ -1,3 +1,11 @@
+## [1.46.1](https://github.com/AtomiCloud/alcohol.argon/compare/v1.46.0...v1.46.1) (2026-12-23)
+
+
+### 🐛 Bug Fixes 🐛
+
+* host the sign-in email picture and font ([0e47289](https://github.com/AtomiCloud/alcohol.argon/commit/0e4728901364e80850fc35e9bb28587eaead08aa))
+* host the sign-in email picture and font ([#122](https://github.com/AtomiCloud/alcohol.argon/issues/122)) ([691ec8c](https://github.com/AtomiCloud/alcohol.argon/commit/691ec8cdd75e86678da108abc1f8c8000f7d746c))
+
 ## [1.46.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.45.1...v1.46.0) (2026-12-22)
 
 
