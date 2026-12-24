@@ -50,5 +50,9 @@ jobs:
           sleep 15
           curl -fsS -o /dev/null "$url/"
           # The invite page must render with its own preview image.
-          curl -fsSL "$url/f/smoketest/" | grep -q 'og-invite.png'
+          # Fetch into a file first: `curl | grep -q` makes grep exit at the first match, curl then
+          # hits a closed pipe (exit 23) and pipefail turns a RIGHT page red on a large page.
+          page=$(mktemp)
+          curl -fsSL -o "$page" "$url/f/smoketest/"
+          grep -q 'og-invite.png' "$page"
           curl -fsS -o /dev/null "$url/og-invite.png"
