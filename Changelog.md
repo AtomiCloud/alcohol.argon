@@ -1,3 +1,11 @@
+## [1.47.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.46.1...v1.47.0) (2026-12-24)
+
+
+### ✨ Features ✨
+
+* host the Wisp art for the new account emails ([1853d14](https://github.com/AtomiCloud/alcohol.argon/commit/1853d140b267c05ea86a24b09458ad63a907ba43))
+* host the Wisp art for the new account emails ([#126](https://github.com/AtomiCloud/alcohol.argon/issues/126)) ([0fe2d29](https://github.com/AtomiCloud/alcohol.argon/commit/0fe2d29763dc3e8e4ac9302c3b2da6dd0dcd1a5f)), closes [#153](https://github.com/AtomiCloud/alcohol.argon/issues/153)
+
 ## [1.46.1](https://github.com/AtomiCloud/alcohol.argon/compare/v1.46.0...v1.46.1) (2026-12-23)
 
 
