@@ -7,3 +7,6 @@ auth:
     url: https://lazytax.club
     resources:
       alcohol-zinc: https://api.zinc.alcohol.raichu
+neon:
+  bundleId: 'cloud.durian.raichu.alcohol.neon.app'
+  appleId: '6838175857'

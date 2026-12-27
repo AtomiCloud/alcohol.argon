@@ -7,3 +7,5 @@ auth:
     url: http://localhost:3000
     resources:
       alcohol-zinc: https://api.zinc.alcohol.lapras
+neon:
+  bundleId: 'cloud.durian.lapras.alcohol.neon.app'

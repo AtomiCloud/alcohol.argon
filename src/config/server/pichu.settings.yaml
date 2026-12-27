@@ -7,3 +7,6 @@ auth:
     url: https://argon-alcohol-pichu.kirinnee.workers.dev
     resources:
       alcohol-zinc: https://api.zinc.alcohol.pichu
+neon:
+  bundleId: 'cloud.durian.pichu.alcohol.neon.app'
+  appleId: '6837944912'

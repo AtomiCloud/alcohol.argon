@@ -20,6 +20,13 @@ export const serverSchema = z.object({
   db: z.object({
     url: z.string(),
   }),
+  // The neon app for this landscape, for the quest invite page's store and
+  // app links: its bundle id (also the Android package and the app's link
+  // scheme) and its App Store id ('' until it has one).
+  neon: z.object({
+    bundleId: z.string(),
+    appleId: z.string().default(''),
+  }),
 });
 
 export type ServerConfig = z.infer<typeof serverSchema>;
