@@ -1,3 +1,17 @@
+## [1.48.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.47.0...v1.48.0) (2026-12-27)
+
+
+### ✨ Features ✨
+
+* friend quest invite page to the approved design ([7871911](https://github.com/AtomiCloud/alcohol.argon/commit/7871911eecd283c87152021bf6397930a750ca95))
+* friend quest invite page to the approved design ([#128](https://github.com/AtomiCloud/alcohol.argon/issues/128)) ([76be078](https://github.com/AtomiCloud/alcohol.argon/commit/76be0783abb745b669e77279451a6ea28fc055d3)), closes [ProtoDurian/alcohol.neon#185](https://github.com/ProtoDurian/alcohol.neon/issues/185)
+
+
+### 🔼 Dependency Upstreams 🔼
+
+* take Next.js 15.5.31 and a newer OpenNext ([687ef9b](https://github.com/AtomiCloud/alcohol.argon/commit/687ef9b0870fc997fce0f429acb03ccf5b329199))
+* take Next.js 15.5.31 and a newer OpenNext ([#127](https://github.com/AtomiCloud/alcohol.argon/issues/127)) ([7e8afda](https://github.com/AtomiCloud/alcohol.argon/commit/7e8afdab710b2d9308d8d8a39cebe98a02adfb68))
+
 ## [1.47.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.46.1...v1.47.0) (2026-12-24)
 
 
