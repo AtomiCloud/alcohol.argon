@@ -1,124 +1,189 @@
-import Link from 'next/link';
 import Image from 'next/image';
 import { NextSeo } from 'next-seo';
 import type { GetServerSidePropsResult } from 'next';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useConfig } from '@/adapters/external/Provider';
 import { withServerSideAtomi } from '@/adapters/atomi/next';
 import { buildTime } from '@/adapters/external/core';
 import { usePageSEO } from '@/lib/seo';
 
-// A circle owner's link is shared as t.lazytax.club/c/{code} and works for 7
-// days. With the neon app installed, the OS opens the app's join screen
-// (Universal/App Links, served by alcohol.helium). Everyone else is redirected
-// here. The link is public, so the page shows only the circle's name, from
-// zinc's anonymous preview, and never who is in it.
+// A friend quest link: t.lazytax.club/c/{code}, shared by any member and live
+// for 7 days. With the neon app installed, the OS opens the app's join screen
+// (Universal/App Links, served by alcohol.helium). Everyone else lands here.
+// The link is public, so the page names only the friend who shared it, from
+// zinc's anonymous preview, and never anyone else in the quest.
 
-/// The permanent link domain; the app claims /c/* there.
-const LINK_HOST = 'https://t.lazytax.club';
-
-export interface CirclePreview {
-  circleName: string;
-  expiresAt: string | null;
+export interface QuestPreview {
+  inviter: string;
+  /** "Walk 20 min a day": the quest's goal, as the app words it. */
+  goal: string;
+  memberCount: number;
 }
+
+/** What zinc says about a code. null: unknown code, or zinc did not answer. */
+export type LinkState = { kind: 'live'; preview: QuestPreview } | { kind: 'expired' } | { kind: 'ended' } | null;
+
+export type Platform = 'ios' | 'android' | 'other';
 
 interface Props {
   code: string;
-  preview: CirclePreview | null;
+  state: LinkState;
+  /** "Get LazyTax, free": this phone's store, or the home page. */
+  store: string;
+  /** "I have the app": the app's own link with the code; null on a computer. */
+  appLink: string | null;
 }
 
 /** The code as neon reads it from a link; null when it can't be one. */
-export function circleCode(raw: unknown): string | null {
-  return typeof raw === 'string' && /^[A-Za-z0-9_-]{4,64}$/.test(raw) ? raw : null;
+export function questCode(raw: unknown): string | null {
+  return typeof raw === 'string' && /^[A-Za-z0-9]{6,32}$/.test(raw) ? raw : null;
+}
+
+export function platformOf(userAgent: string | undefined): Platform {
+  if (!userAgent) return 'other';
+  if (/iPhone|iPad|iPod/.test(userAgent)) return 'ios';
+  if (/Android/.test(userAgent)) return 'android';
+  return 'other';
 }
 
 /**
- * zinc's anonymous preview of a live link. Unknown, expired or reset codes
- * (404), rate limits (429), errors and slow answers all give null, and the
- * page shows its generic invite.
+ * zinc's anonymous preview of a quest link. 410 means the link expired and
+ * 409 that the quest ended; unknown codes (404), rate limits, errors and slow
+ * answers all give null, and the page shows its plain invite.
  */
-export async function fetchCirclePreview(
-  zincUrl: string,
-  code: string,
-  fetchFn: typeof fetch = fetch,
-): Promise<CirclePreview | null> {
+export async function fetchQuestLink(zincUrl: string, code: string, fetchFn: typeof fetch = fetch): Promise<LinkState> {
   try {
-    const res = await fetchFn(`${zincUrl}/api/v1.0/Circle/link/${encodeURIComponent(code)}/preview`, {
+    const res = await fetchFn(`${zincUrl}/api/v1.0/Challenge/link/${encodeURIComponent(code)}/preview`, {
       signal: AbortSignal.timeout(2500),
     });
+    if (res.status === 410) return { kind: 'expired' };
+    if (res.status === 409) return { kind: 'ended' };
     if (!res.ok) return null;
-    const body = (await res.json()) as { circleName?: unknown; expiresAt?: unknown };
-    if (typeof body.circleName !== 'string' || body.circleName === '') return null;
+    const body = (await res.json()) as {
+      inviterUsername?: unknown;
+      name?: unknown;
+      task?: unknown;
+      daysOfWeek?: unknown;
+      memberCount?: unknown;
+    };
+    if (typeof body.inviterUsername !== 'string' || body.inviterUsername === '') return null;
+    const task = typeof body.task === 'string' && body.task !== '' ? body.task : String(body.name ?? '');
+    const everyDay = Array.isArray(body.daysOfWeek) && body.daysOfWeek.length === 7;
     return {
-      circleName: body.circleName,
-      expiresAt: typeof body.expiresAt === 'string' ? body.expiresAt : null,
+      kind: 'live',
+      preview: {
+        inviter: body.inviterUsername,
+        goal: `${task}${everyDay ? ' a day' : ''}`,
+        memberCount: typeof body.memberCount === 'number' ? body.memberCount : 1,
+      },
     };
   } catch {
     return null;
   }
 }
 
-/** "15 Mar", the last day the link works (UTC, so every server renders the same). */
-function shortDate(iso: string): string | null {
-  const d = new Date(iso);
-  return Number.isNaN(d.getTime())
-    ? null
-    : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+/** The store for this phone; elsewhere the home page. */
+export function storeUrl(platform: Platform, neon: { bundleId: string; appleId: string }): string {
+  if (platform === 'ios' && neon.appleId) return `https://apps.apple.com/app/id${neon.appleId}`;
+  if (platform === 'android') return `https://play.google.com/store/apps/details?id=${neon.bundleId}`;
+  return '/';
 }
 
-export default function CircleInvitePage({ code, preview }: Props) {
+function words(state: LinkState, appName: string): { title: string; line: string | null } {
+  if (state?.kind === 'live') return { title: `${state.preview.inviter} saved you a spot`, line: state.preview.goal };
+  if (state?.kind === 'expired') return { title: 'This link has expired', line: 'Ask your friend for a new one' };
+  if (state?.kind === 'ended') return { title: 'This quest has ended', line: `Start your own in ${appName}` };
+  return { title: 'A friend saved you a spot', line: null };
+}
+
+/** A friend's face: their first letter in a ring, as in the app. */
+function Face({ children, open }: { children: string; open?: boolean }) {
+  return (
+    <span
+      className={
+        open
+          ? 'grid size-11 place-items-center rounded-full border-2 border-dashed border-[#a8937f] bg-[#fffcf4] text-lg font-bold text-[#513523] dark:border-[#8d8898] dark:bg-[#363647] dark:text-[#fff3e2]'
+          : 'grid size-11 place-items-center rounded-full bg-[#b3e3ff] text-lg font-bold text-[#513523] shadow-[inset_0_0_0_3px_#416078] dark:bg-[#215078] dark:text-[#fff3e2] dark:shadow-[inset_0_0_0_3px_#85caff]'
+      }
+    >
+      {children}
+    </span>
+  );
+}
+
+export default function QuestInvitePage({ code, state, store, appLink }: Props) {
   const { common } = useConfig();
   const appName = common.app.name;
+  const { title, line } = words(state, appName);
+  const live = state?.kind === 'live' ? state.preview : null;
   const seo = usePageSEO({
-    title: preview ? `Join ${preview.circleName} on ${appName}` : `Join my circle on ${appName}`,
-    description: 'Do a habit together with friends. Open the link to join the circle.',
+    title: live ? title : `Join my quest on ${appName}`,
+    description: live ? (line ?? '') : 'Do a habit together with friends.',
     canonical: `/c/${code}/`,
     image: '/og-invite.png',
     noIndex: true,
   });
-  const until = preview?.expiresAt ? shortDate(preview.expiresAt) : null;
 
   return (
     <>
       <NextSeo {...seo} />
-      {/* Layout already renders the page-level <main>; keep this a plain section. */}
-      <section className="flex min-h-[60vh] items-center justify-center px-4 py-12">
-        <Card className="w-full max-w-md text-center">
-          <CardHeader className="items-center">
-            <Image src="/mascot.png" alt={`${appName} mascot`} width={96} height={96} className="mx-auto mb-4" />
-            <CardTitle>{preview ? `Join ${preview.circleName}` : 'You’re invited to join a circle'}</CardTitle>
-            <CardDescription>
-              A circle is up to 10 friends who do a habit together. Nobody wins or loses: the team streak grows when
-              everyone finishes.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Got the app? Open this link on your phone to see the circle and join.
-            </p>
-            {until && <p className="text-sm text-muted-foreground">{`This link works until ${until}.`}</p>}
-            <Button asChild className="w-full">
-              <a href={`${LINK_HOST}/c/${code}`}>Open in {appName}</a>
-            </Button>
-            <Button asChild variant="outline" className="w-full">
-              <Link href="/">Discover {appName}</Link>
-            </Button>
-          </CardContent>
-        </Card>
+      <section className="relative flex min-h-svh flex-col items-center bg-[#fff3de] px-3.5 pb-6 pt-12 text-[#513523] [background-image:radial-gradient(circle_at_4%_72%,#ffe4b1,transparent_62%),radial-gradient(circle_at_98%_20%,#d4efff,transparent_55%)] dark:bg-[#262638] dark:text-[#fff3e2] dark:[background-image:radial-gradient(circle_at_4%_72%,#503125,transparent_62%),radial-gradient(circle_at_98%_20%,#203451,transparent_55%)]">
+        <div className="flex w-full max-w-[362px] flex-1 flex-col">
+          <Image
+            src="/images/wisp-hello.webp"
+            alt="Wisp the sloth waves hello"
+            width={176}
+            height={188}
+            priority
+            className="mx-auto mt-6"
+          />
+          <h1 className="pb-1.5 pt-3.5 text-center font-['Gaegu',cursive] text-[34px] font-bold leading-[1.08] [word-spacing:-0.17em]">
+            {title}
+          </h1>
+          {line && <p className="text-center text-[15px] leading-[1.4] text-[#6f5747] dark:text-[#ddd3c8]">{line}</p>}
+          {live && (
+            <div className="mt-4 flex justify-center gap-1.5">
+              <Face>{live.inviter.charAt(0).toUpperCase()}</Face>
+              {live.memberCount > 1 && <Face open>{`+${live.memberCount - 1}`}</Face>}
+            </div>
+          )}
+          <div className="min-h-10 flex-1" />
+          <a
+            href={store}
+            className="flex min-h-[50px] w-full items-center justify-center rounded-[13px] bg-[#416078] px-3.5 py-2 text-base font-semibold text-white shadow-[inset_0_1px_rgba(255,255,255,.28),0_1.5px_#2b3f4f,0_2px_4px_rgba(20,48,74,.15),0_10px_24px_-10px_rgba(20,48,74,.5)] dark:bg-[#85caff] dark:text-[#132f45] dark:shadow-[inset_0_1px_rgba(255,255,255,.28),0_1.5px_#5885a8,0_2px_4px_rgba(20,48,74,.15),0_10px_24px_-10px_rgba(20,48,74,.5)]"
+          >
+            {`Get ${appName}, free`}
+          </a>
+          {appLink && state?.kind !== 'ended' && (
+            <a
+              href={appLink}
+              className="mt-2 flex min-h-11 items-center justify-center text-base font-semibold text-[#235b82] dark:text-[#b3e3ff]"
+            >
+              I have the app
+            </a>
+          )}
+        </div>
       </section>
     </>
   );
 }
 
 // SSR so link-preview crawlers (which don't run JS) get the Open Graph tags,
-// and so the circle name is in the HTML.
+// and so the friend's name is in the HTML.
 export const getServerSideProps = withServerSideAtomi(
   { ...buildTime, guard: 'public' },
   async (context, { config }): Promise<GetServerSidePropsResult<Props>> => {
-    const code = circleCode(context.params?.code);
+    const code = questCode(context.params?.code);
     if (!code) return { notFound: true };
-    const preview = await fetchCirclePreview(config.common.clients.alcohol.zinc.url, code);
-    return { props: { code, preview } };
+    const state = await fetchQuestLink(config.common.clients.alcohol.zinc.url, code);
+    const { neon } = config.server;
+    const platform = platformOf(context.req.headers['user-agent']);
+    return {
+      props: {
+        code,
+        state,
+        store: storeUrl(platform, neon),
+        appLink: platform === 'other' ? null : `${neon.bundleId}://quest?code=${code}`,
+      },
+    };
   },
 );

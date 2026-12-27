@@ -1,6 +1,8 @@
 landscape: unknown
 db:
   url: none
+neon:
+  bundleId: 'cloud.durian.lapras.alcohol.neon.app'
 auth:
   logto:
     app:
