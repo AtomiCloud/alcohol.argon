@@ -79,15 +79,21 @@ describe('/f/[code] page', () => {
     expect(body).not.toContain('>Loading...<');
   });
 
-  it('says the invite sends a friend request the inviter accepts, and never expires', () => {
+  it('tells how to use the code, that the inviter says yes too, and never that it expires', () => {
     const { body } = render('k7m2qd');
-    expect(body).toContain('This sends them a friend request. You become friends once they accept it.');
+    expect(body).toContain('A friend invited you');
+    expect(body).toContain('In the app, open Friends. Tap “Have a code? Enter it”.');
+    expect(body).toContain('Your friend has to say yes too.');
+    expect(body).toContain('>Copy<');
+    expect(body).not.toContain('I have the app');
+    // The page is the whole screen: no site navbar or footer.
+    expect(body).not.toContain('<nav');
     expect(body).not.toMatch(/\bdays?\b|expire/i);
   });
 
   it('serves the invite link-preview tags with an absolute image URL', () => {
     const { head } = render('k7m2qd');
-    expect(head).toContain(`<meta property="og:image" content="${APP_URL}/og-invite.png"/>`);
+    expect(head).toContain(`<meta property="og:image" content="${APP_URL}/og-friend.png"/>`);
     expect(head).toContain('<meta property="og:title" content="Be my friend on LazyTax"/>');
     expect(head).toContain(
       '<meta property="og:description" content="Keep each other honest on your habits. Open the invite to send me a friend request."/>',
