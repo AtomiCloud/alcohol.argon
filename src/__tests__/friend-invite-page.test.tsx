@@ -1,25 +1,30 @@
 import { describe, expect, it } from 'bun:test';
-import type { GetServerSidePropsContext } from 'next';
 import { serverRender } from './server-render';
 
 const APP_URL = 'https://lazytax.club';
 
-const { default: FriendInvitePage, getServerSideProps } = await import('@/pages/f/[code]');
+const { default: FriendInvitePage, friendInviteProps } = await import('@/pages/f/[code]');
 
-const ssr = (code: string | undefined) =>
-  getServerSideProps({ params: code === undefined ? {} : { code } } as GetServerSidePropsContext);
+const neon = { bundleId: 'cloud.durian.pichu.alcohol.neon.app', appleId: '6837944912' };
+const raichu = { landscape: 'raichu', appUrl: APP_URL, neon };
+const pichu = { landscape: 'pichu', appUrl: 'https://argon-pichu.test', neon };
+const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15';
+const pixel = 'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 Chrome/131.0 Mobile';
+
+const ssr = (code: string | undefined) => friendInviteProps(code, undefined, raichu);
+const home = { store: '/', copyLink: null };
 
 // What a link previewer gets for /f/{code}: the page rendered through _app on the server.
-const render = (code: string) => serverRender('/f/[code]', FriendInvitePage, { code });
+const render = (code: string) => serverRender('/f/[code]', FriendInvitePage, { code, ...home });
 
 describe('/f/[code] getServerSideProps', () => {
   it('lower-cases a valid code and passes it to the page', async () => {
-    expect(await ssr('K7m2QD')).toEqual({ props: { code: 'k7m2qd' } });
+    expect(await ssr('K7m2QD')).toEqual({ props: { code: 'k7m2qd', ...home } });
   });
 
   it('accepts codes of 4 and 32 characters', async () => {
-    expect(await ssr('abcd')).toEqual({ props: { code: 'abcd' } });
-    expect(await ssr('a'.repeat(32))).toEqual({ props: { code: 'a'.repeat(32) } });
+    expect(await ssr('abcd')).toEqual({ props: { code: 'abcd', ...home } });
+    expect(await ssr('a'.repeat(32))).toEqual({ props: { code: 'a'.repeat(32), ...home } });
   });
 
   it.each([
@@ -31,6 +36,39 @@ describe('/f/[code] getServerSideProps', () => {
     ['a missing code', undefined],
   ])('returns notFound for %s', async (_, code) => {
     expect(await ssr(code)).toEqual({ notFound: true });
+  });
+});
+
+describe('/f/[code] store link', () => {
+  it('on pichu, hands the invite to the app: Play referrer on Android, a copied link on iPhone', () => {
+    expect(friendInviteProps('K7m2QD', pixel, pichu)).toEqual({
+      props: {
+        code: 'k7m2qd',
+        store:
+          'https://play.google.com/store/apps/details?id=cloud.durian.pichu.alcohol.neon.app&referrer=https%3A%2F%2Fargon-pichu.test%2Ff%2Fk7m2qd',
+        copyLink: null,
+      },
+    });
+    expect(friendInviteProps('K7m2QD', iphone, pichu)).toEqual({
+      props: {
+        code: 'k7m2qd',
+        store: 'https://apps.apple.com/app/id6837944912',
+        copyLink: 'https://argon-pichu.test/f/k7m2qd',
+      },
+    });
+  });
+
+  it('elsewhere, sends phones to the plain store and copies nothing', () => {
+    expect(friendInviteProps('k7m2qd', pixel, raichu)).toEqual({
+      props: {
+        code: 'k7m2qd',
+        store: 'https://play.google.com/store/apps/details?id=cloud.durian.pichu.alcohol.neon.app',
+        copyLink: null,
+      },
+    });
+    expect(friendInviteProps('k7m2qd', iphone, raichu)).toEqual({
+      props: { code: 'k7m2qd', store: 'https://apps.apple.com/app/id6837944912', copyLink: null },
+    });
   });
 });
 
