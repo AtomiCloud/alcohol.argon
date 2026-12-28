@@ -108,7 +108,7 @@ export default function QuestInvitePage({ code, state, store, copyLink = null, a
     title: live ? title : `Join my quest on ${appName}`,
     description: live ? (line ?? '') : 'Do a habit together with friends.',
     canonical: `/c/${code}/`,
-    image: '/og-invite.png',
+    image: '/og-quest.png',
     noIndex: true,
   });
 

@@ -107,6 +107,7 @@ describe('/c/[code] page', () => {
     expect(body).toContain('href="https://apps.apple.com/app/id6838175857"');
     expect(body).toContain('href="cloud.durian.raichu.alcohol.neon.app://quest?code=k7Pq2XwT9a"');
     expect(head).toContain('<meta property="og:title" content="Mia saved you a spot"/>');
+    expect(head).toMatch(/<meta property="og:image" content="[^"]*\/og-quest\.png"\/>/);
     // The page is the whole screen: no site navbar or footer.
     expect(body).not.toContain('<nav');
     expect(body).not.toContain('<footer');
