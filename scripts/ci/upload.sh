@@ -30,6 +30,13 @@ eval "$(./scripts/ci/export_build_info.sh)"
 
 bunx opennextjs-cloudflare build
 
+# App-link files (Universal Links, App Links) for this landscape only; see app-links/README.md.
+if [[ -d "app-links/$landscape" ]]; then
+  echo "🔗 Adding app-link files for $landscape"
+  mkdir -p .open-next/assets/.well-known
+  cp "app-links/$landscape/"* .open-next/assets/.well-known/
+fi
+
 if [[ $deploy == "upload" ]]; then
   echo "📤 Uploading to $landscape environment..."
   if [[ -n $tag ]]; then

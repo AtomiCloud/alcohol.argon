@@ -56,3 +56,9 @@ jobs:
           curl -fsSL -o "$page" "$url/f/smoketest/"
           grep -q 'og-invite.png' "$page"
           curl -fsS -o /dev/null "$url/og-invite.png"
+          # App-link files (only landscapes with app-links/<landscape>/): served as JSON with no redirect.
+          if [ -d "app-links/$LANDSCAPE" ]; then
+            for f in apple-app-site-association assetlinks.json; do
+              curl -fsS "$url/.well-known/$f" | jq -e . >/dev/null
+            done
+          fi
