@@ -1,3 +1,11 @@
+## [1.50.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.49.0...v1.50.0) (2026-12-28)
+
+
+### ✨ Features ✨
+
+* hand pichu invites to the app through install ([8ce21b2](https://github.com/AtomiCloud/alcohol.argon/commit/8ce21b2ea75f93b4679b6fc54f8fcc8517760b99))
+* hand pichu invites to the app through install ([#130](https://github.com/AtomiCloud/alcohol.argon/issues/130)) ([1a0a53d](https://github.com/AtomiCloud/alcohol.argon/commit/1a0a53dee07b2c7561ec6e744a90d40b5184db36))
+
 ## [1.49.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.48.0...v1.49.0) (2026-12-28)
 
 
