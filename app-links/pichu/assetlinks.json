@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "cloud.durian.pichu.alcohol.neon.app",
+      "sha256_cert_fingerprints": [
+        "EB:35:B8:4C:5A:7F:59:E1:9E:C0:E8:70:60:6E:6A:83:62:6F:EA:C3:CE:F4:95:3B:73:57:2A:1D:46:E1:32:0A"
+      ]
+    }
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["65MNKVTTH4.cloud.durian.pichu.alcohol.neon.app", "MNPSXJP9PN.cloud.atomi.pichu.alcohol.neon.app"],
+        "components": [
+          { "/": "/c/*", "comment": "Quest invites: open the neon app's join screen" },
+          { "/": "/f/*", "comment": "Friend invites: open the neon app to accept the invite" }
+        ]
+      }
+    ]
+  }
+}

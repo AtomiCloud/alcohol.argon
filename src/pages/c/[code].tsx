@@ -6,9 +6,9 @@ import { withServerSideAtomi } from '@/adapters/atomi/next';
 import { buildTime } from '@/adapters/external/core';
 import { usePageSEO } from '@/lib/seo';
 
-// A friend quest link: t.lazytax.club/c/{code}, shared by any member and live
-// for 7 days. With the neon app installed, the OS opens the app's join screen
-// (Universal/App Links, served by alcohol.helium). Everyone else lands here.
+// A friend quest link: <this landscape's argon>/c/{code} (zinc Quest:LinkBase), shared
+// by any member and live for 7 days. With the neon app installed, the OS opens the
+// app's join screen (Universal/App Links, files in app-links/). Everyone else lands here.
 // The link is public, so the page names only the friend who shared it, from
 // zinc's anonymous preview, and never anyone else in the quest.
 

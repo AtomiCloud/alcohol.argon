@@ -7,10 +7,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { useConfig } from '@/adapters/external/Provider';
 import { usePageSEO } from '@/lib/seo';
 
-// Friend invite links are shared as t.lazytax.club/f/{code}. With the neon app
-// installed, the OS opens the app (Universal/App Links, served by
-// alcohol.helium), which sends the inviter a friend request to accept. Everyone
-// else is redirected here.
+// Friend invite links are shared as t.lazytax.club/f/{code} (redirected here), or
+// on pichu as this host's /f/{code}. With the neon app installed, the OS opens the
+// app (Universal/App Links), which sends the inviter a friend request to accept.
+// Everyone else lands here.
 // This page has two jobs: the Open Graph card that WhatsApp, Messages and
 // others render when the link is shared, and showing the code for someone who
 // installs the app later. It calls no API: the code is meaningless without the
