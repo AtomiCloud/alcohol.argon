@@ -1,3 +1,11 @@
+## [1.49.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.48.0...v1.49.0) (2026-12-28)
+
+
+### ✨ Features ✨
+
+* serve app-link files on pichu for quest and friend invites ([e107759](https://github.com/AtomiCloud/alcohol.argon/commit/e107759627a601d8dad4acfe7c0a0f844e2f2b08))
+* serve app-link files on pichu for quest and friend invites ([#129](https://github.com/AtomiCloud/alcohol.argon/issues/129)) ([f4360b2](https://github.com/AtomiCloud/alcohol.argon/commit/f4360b26b783d06a809b0f467a462fdc9b8c7045))
+
 ## [1.48.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.47.0...v1.48.0) (2026-12-27)
 
 
