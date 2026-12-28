@@ -1,3 +1,11 @@
+## [1.51.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.50.0...v1.51.0) (2026-12-28)
+
+
+### ✨ Features ✨
+
+* **invite:** quest and friend share cards, new friend invite page ([#131](https://github.com/AtomiCloud/alcohol.argon/issues/131)) ([49c5033](https://github.com/AtomiCloud/alcohol.argon/commit/49c50336e05baf7c72c67a33fffc3ade887299a2))
+* **invite:** quest and friend share cards, new friend invite page ([8a6ec2c](https://github.com/AtomiCloud/alcohol.argon/commit/8a6ec2c8b3fe0afeddfd0492614528a27e595d8d))
+
 ## [1.50.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.49.0...v1.50.0) (2026-12-28)
 
 
