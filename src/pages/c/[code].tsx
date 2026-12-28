@@ -5,6 +5,9 @@ import { useConfig } from '@/adapters/external/Provider';
 import { withServerSideAtomi } from '@/adapters/atomi/next';
 import { buildTime } from '@/adapters/external/core';
 import { usePageSEO } from '@/lib/seo';
+import { handoffLink, platformOf, StoreLink, storeUrl } from '@/lib/store-link';
+
+export { platformOf, storeUrl } from '@/lib/store-link';
 
 // A friend quest link: <this landscape's argon>/c/{code} (zinc Quest:LinkBase), shared
 // by any member and live for 7 days. With the neon app installed, the OS opens the
@@ -22,13 +25,13 @@ export interface QuestPreview {
 /** What zinc says about a code. null: unknown code, or zinc did not answer. */
 export type LinkState = { kind: 'live'; preview: QuestPreview } | { kind: 'expired' } | { kind: 'ended' } | null;
 
-export type Platform = 'ios' | 'android' | 'other';
-
 interface Props {
   code: string;
   state: LinkState;
   /** "Get LazyTax, free": this phone's store, or the home page. */
   store: string;
+  /** iPhone: the invite link the button copies for the app to find after install. */
+  copyLink?: string | null;
   /** "I have the app": the app's own link with the code; null on a computer. */
   appLink: string | null;
 }
@@ -36,13 +39,6 @@ interface Props {
 /** The code as neon reads it from a link; null when it can't be one. */
 export function questCode(raw: unknown): string | null {
   return typeof raw === 'string' && /^[A-Za-z0-9]{6,32}$/.test(raw) ? raw : null;
-}
-
-export function platformOf(userAgent: string | undefined): Platform {
-  if (!userAgent) return 'other';
-  if (/iPhone|iPad|iPod/.test(userAgent)) return 'ios';
-  if (/Android/.test(userAgent)) return 'android';
-  return 'other';
 }
 
 /**
@@ -81,13 +77,6 @@ export async function fetchQuestLink(zincUrl: string, code: string, fetchFn: typ
   }
 }
 
-/** The store for this phone; elsewhere the home page. */
-export function storeUrl(platform: Platform, neon: { bundleId: string; appleId: string }): string {
-  if (platform === 'ios' && neon.appleId) return `https://apps.apple.com/app/id${neon.appleId}`;
-  if (platform === 'android') return `https://play.google.com/store/apps/details?id=${neon.bundleId}`;
-  return '/';
-}
-
 function words(state: LinkState, appName: string): { title: string; line: string | null } {
   if (state?.kind === 'live') return { title: `${state.preview.inviter} saved you a spot`, line: state.preview.goal };
   if (state?.kind === 'expired') return { title: 'This link has expired', line: 'Ask your friend for a new one' };
@@ -110,7 +99,7 @@ function Face({ children, open }: { children: string; open?: boolean }) {
   );
 }
 
-export default function QuestInvitePage({ code, state, store, appLink }: Props) {
+export default function QuestInvitePage({ code, state, store, copyLink = null, appLink }: Props) {
   const { common } = useConfig();
   const appName = common.app.name;
   const { title, line } = words(state, appName);
@@ -147,12 +136,13 @@ export default function QuestInvitePage({ code, state, store, appLink }: Props) 
             </div>
           )}
           <div className="min-h-10 flex-1" />
-          <a
+          <StoreLink
             href={store}
+            copy={copyLink}
             className="flex min-h-[50px] w-full items-center justify-center rounded-[13px] bg-[#416078] px-3.5 py-2 text-base font-semibold text-white shadow-[inset_0_1px_rgba(255,255,255,.28),0_1.5px_#2b3f4f,0_2px_4px_rgba(20,48,74,.15),0_10px_24px_-10px_rgba(20,48,74,.5)] dark:bg-[#85caff] dark:text-[#132f45] dark:shadow-[inset_0_1px_rgba(255,255,255,.28),0_1.5px_#5885a8,0_2px_4px_rgba(20,48,74,.15),0_10px_24px_-10px_rgba(20,48,74,.5)]"
           >
             {`Get ${appName}, free`}
-          </a>
+          </StoreLink>
           {appLink && state?.kind !== 'ended' && (
             <a
               href={appLink}
@@ -177,11 +167,13 @@ export const getServerSideProps = withServerSideAtomi(
     const state = await fetchQuestLink(config.common.clients.alcohol.zinc.url, code);
     const { neon } = config.server;
     const platform = platformOf(context.req.headers['user-agent']);
+    const invite = handoffLink(config.server.landscape, config.common.app.url, `/c/${code}`);
     return {
       props: {
         code,
         state,
-        store: storeUrl(platform, neon),
+        store: storeUrl(platform, neon, invite ?? undefined),
+        copyLink: platform === 'ios' ? invite : null,
         appLink: platform === 'other' ? null : `${neon.bundleId}://quest?code=${code}`,
       },
     };

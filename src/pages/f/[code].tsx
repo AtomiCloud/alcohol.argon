@@ -1,11 +1,13 @@
-import Link from 'next/link';
 import Image from 'next/image';
 import { NextSeo } from 'next-seo';
-import type { GetServerSideProps } from 'next';
+import type { GetServerSidePropsResult } from 'next';
+import { withServerSideAtomi } from '@/adapters/atomi/next';
+import { buildTime } from '@/adapters/external/core';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useConfig } from '@/adapters/external/Provider';
 import { usePageSEO } from '@/lib/seo';
+import { handoffLink, platformOf, StoreLink, storeUrl } from '@/lib/store-link';
 
 // Friend invite links are shared as t.lazytax.club/f/{code} (redirected here), or
 // on pichu as this host's /f/{code}. With the neon app installed, the OS opens the
@@ -17,9 +19,13 @@ import { usePageSEO } from '@/lib/seo';
 // recipient's sign-in.
 interface Props {
   code: string;
+  /** This phone's store (with the invite for the app to open after install), or the home page. */
+  store: string;
+  /** iPhone: the invite link the button copies for the app to find after install. */
+  copyLink: string | null;
 }
 
-export default function FriendInvitePage({ code }: Props) {
+export default function FriendInvitePage({ code, store, copyLink }: Props) {
   const { common } = useConfig();
   const appName = common.app.name;
   const seo = usePageSEO({
@@ -52,7 +58,9 @@ export default function FriendInvitePage({ code }: Props) {
               This sends them a friend request. You become friends once they accept it.
             </p>
             <Button asChild className="w-full">
-              <Link href="/">Discover {appName}</Link>
+              <StoreLink href={store} copy={copyLink}>
+                Discover {appName}
+              </StoreLink>
             </Button>
           </CardContent>
         </Card>
@@ -61,10 +69,31 @@ export default function FriendInvitePage({ code }: Props) {
   );
 }
 
+/** The page's props for a code and a phone; notFound for anything that can't be a code. */
+export function friendInviteProps(
+  code: unknown,
+  userAgent: string | undefined,
+  site: { landscape: string; appUrl: string; neon: { bundleId: string; appleId: string } },
+): GetServerSidePropsResult<Props> {
+  const raw = typeof code === 'string' ? code.toLowerCase() : '';
+  if (!/^[a-z0-9]{4,32}$/.test(raw)) return { notFound: true };
+  const platform = platformOf(userAgent);
+  const invite = handoffLink(site.landscape, site.appUrl, `/f/${raw}`);
+  return {
+    props: {
+      code: raw,
+      store: storeUrl(platform, site.neon, invite ?? undefined),
+      copyLink: platform === 'ios' ? invite : null,
+    },
+  };
+}
+
 // SSR so any code renders, and so link-preview crawlers (which don't run JS)
 // get the Open Graph tags in the HTML.
-export const getServerSideProps: GetServerSideProps<Props> = async ({ params }) => {
-  const raw = typeof params?.code === 'string' ? params.code.toLowerCase() : '';
-  if (!/^[a-z0-9]{4,32}$/.test(raw)) return { notFound: true };
-  return { props: { code: raw } };
-};
+export const getServerSideProps = withServerSideAtomi({ ...buildTime, guard: 'public' }, async (context, { config }) =>
+  friendInviteProps(context.params?.code, context.req.headers['user-agent'], {
+    landscape: config.server.landscape,
+    appUrl: config.common.app.url,
+    neon: config.server.neon,
+  }),
+);
