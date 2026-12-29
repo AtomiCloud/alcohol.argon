@@ -5,7 +5,7 @@ import { useConfig } from '@/adapters/external/Provider';
 import { withServerSideAtomi } from '@/adapters/atomi/next';
 import { buildTime } from '@/adapters/external/core';
 import { usePageSEO } from '@/lib/seo';
-import { handoffLink, platformOf, StoreLink, storeUrl } from '@/lib/store-link';
+import { fetchQuestsOn, handoffLink, platformOf, StoreLink, storeUrl } from '@/lib/store-link';
 
 export { platformOf, storeUrl } from '@/lib/store-link';
 
@@ -164,10 +164,15 @@ export const getServerSideProps = withServerSideAtomi(
   async (context, { config }): Promise<GetServerSidePropsResult<Props>> => {
     const code = questCode(context.params?.code);
     if (!code) return { notFound: true };
-    const state = await fetchQuestLink(config.common.clients.alcohol.zinc.url, code);
-    const { neon } = config.server;
+    const zinc = config.common.clients.alcohol.zinc.url;
     const platform = platformOf(context.req.headers['user-agent']);
-    const invite = handoffLink(config.server.landscape, config.common.app.url, `/c/${code}`);
+    // Only a phone installs the app, so only a phone asks for the switch.
+    const [state, questsOn] = await Promise.all([
+      fetchQuestLink(zinc, code),
+      platform === 'other' ? false : fetchQuestsOn(zinc),
+    ]);
+    const { neon } = config.server;
+    const invite = handoffLink(questsOn, config.common.app.url, `/c/${code}`);
     return {
       props: {
         code,

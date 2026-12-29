@@ -24,11 +24,24 @@ export function storeUrl(platform: Platform, neon: { bundleId: string; appleId: 
 }
 
 /**
- * The invite link a new install should open, or null where the landscape's app doesn't read it.
- * Only pichu's app reads the install referrer and the clipboard for now.
+ * Whether this landscape's zinc has friend quests on (anonymous GET /api/v1.0/Feature). The app
+ * reads the install referrer and the clipboard only while they are, so anything else (a zinc
+ * without the endpoint, an error, a slow answer) counts as off.
  */
-export function handoffLink(landscape: string, appUrl: string, path: string): string | null {
-  return landscape === 'pichu' ? `${appUrl.replace(/\/$/, '')}${path}` : null;
+export async function fetchQuestsOn(zincUrl: string, fetchFn: typeof fetch = fetch): Promise<boolean> {
+  try {
+    const res = await fetchFn(`${zincUrl}/api/v1.0/Feature`, { signal: AbortSignal.timeout(2500) });
+    if (!res.ok) return false;
+    const body = (await res.json()) as { quests?: unknown };
+    return body.quests === true;
+  } catch {
+    return false;
+  }
+}
+
+/** The invite link a new install should open, or null while the app doesn't read it ([questsOn] false). */
+export function handoffLink(questsOn: boolean, appUrl: string, path: string): string | null {
+  return questsOn ? `${appUrl.replace(/\/$/, '')}${path}` : null;
 }
 
 /**

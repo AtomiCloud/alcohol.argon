@@ -6,7 +6,7 @@ import { withServerSideAtomi } from '@/adapters/atomi/next';
 import { buildTime } from '@/adapters/external/core';
 import { useConfig } from '@/adapters/external/Provider';
 import { usePageSEO } from '@/lib/seo';
-import { handoffLink, platformOf, StoreLink, storeUrl } from '@/lib/store-link';
+import { fetchQuestsOn, handoffLink, platformOf, StoreLink, storeUrl } from '@/lib/store-link';
 
 // Friend invite links are shared as t.lazytax.club/f/{code} (redirected here), or
 // on pichu as this host's /f/{code}. With the neon app installed, the OS opens the
@@ -14,8 +14,8 @@ import { handoffLink, platformOf, StoreLink, storeUrl } from '@/lib/store-link';
 // Everyone else lands here.
 // This page has two jobs: the Open Graph card that WhatsApp, Messages and
 // others render when the link is shared, and showing the code for someone who
-// installs the app later. It calls no API: the code is meaningless without the
-// recipient's sign-in.
+// installs the app later. It reads only zinc's public feature flags (whether the app
+// takes the invite after install): the code is meaningless without the recipient's sign-in.
 interface Props {
   code: string;
   /** This phone's store (with the invite for the app to open after install), or the home page. */
@@ -99,15 +99,18 @@ export default function FriendInvitePage({ code, store, copyLink }: Props) {
 }
 
 /** The page's props for a code and a phone; notFound for anything that can't be a code. */
-export function friendInviteProps(
+export async function friendInviteProps(
   code: unknown,
   userAgent: string | undefined,
-  site: { landscape: string; appUrl: string; neon: { bundleId: string; appleId: string } },
-): GetServerSidePropsResult<Props> {
+  site: { questsOn: () => Promise<boolean>; appUrl: string; neon: { bundleId: string; appleId: string } },
+): Promise<GetServerSidePropsResult<Props>> {
   const raw = typeof code === 'string' ? code.toLowerCase() : '';
   if (!/^[a-z0-9]{4,32}$/.test(raw)) return { notFound: true };
   const platform = platformOf(userAgent);
-  const invite = handoffLink(site.landscape, site.appUrl, `/f/${raw}`);
+  // Only a phone installs the app, so only a phone asks zinc: crawlers and
+  // computers get the page without waiting on it.
+  const questsOn = platform !== 'other' && (await site.questsOn());
+  const invite = handoffLink(questsOn, site.appUrl, `/f/${raw}`);
   return {
     props: {
       code: raw,
@@ -121,7 +124,7 @@ export function friendInviteProps(
 // get the Open Graph tags in the HTML.
 export const getServerSideProps = withServerSideAtomi({ ...buildTime, guard: 'public' }, async (context, { config }) =>
   friendInviteProps(context.params?.code, context.req.headers['user-agent'], {
-    landscape: config.server.landscape,
+    questsOn: () => fetchQuestsOn(config.common.clients.alcohol.zinc.url),
     appUrl: config.common.app.url,
     neon: config.server.neon,
   }),
