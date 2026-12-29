@@ -1,3 +1,16 @@
+## [1.52.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.51.1...v1.52.0) (2026-12-29)
+
+
+### ✨ Features ✨
+
+* **invite:** hand the invite to the app only while zinc has quests on ([#133](https://github.com/AtomiCloud/alcohol.argon/issues/133)) ([b469228](https://github.com/AtomiCloud/alcohol.argon/commit/b469228462f934c57de29807747078918e1d8e40)), closes [#165](https://github.com/AtomiCloud/alcohol.argon/issues/165)
+* **invite:** hand the invite to the app only while zinc has quests on ([1598bc9](https://github.com/AtomiCloud/alcohol.argon/commit/1598bc927e1074dfcdf7fe062cc0ecf8a92e66a7))
+
+
+### 🐛 Bug Fixes 🐛
+
+* **invite:** ask zinc for the quest switch only for a phone ([8182de9](https://github.com/AtomiCloud/alcohol.argon/commit/8182de9e71e84909f2c29e461b8d30fa9c13175e))
+
 ## [1.51.1](https://github.com/AtomiCloud/alcohol.argon/compare/v1.51.0...v1.51.1) (2026-12-29)
 
 
