@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'bun:test';
+import { fetchQuestsOn } from '@/lib/store-link';
 import { serverRender } from './server-render';
 
 const { default: QuestInvitePage, questCode, fetchQuestLink, platformOf, storeUrl } = await import('@/pages/c/[code]');
@@ -73,6 +74,23 @@ describe('fetchQuestLink', () => {
       throw new Error('offline');
     }) as unknown as typeof fetch;
     expect(await fetchQuestLink('https://zinc', 'DOWN000', down)).toBeNull();
+  });
+});
+
+describe('fetchQuestsOn', () => {
+  it('is on only when zinc says quests: true', async () => {
+    expect(await fetchQuestsOn('https://zinc', answer(200, { quests: true }))).toBe(true);
+    expect(await fetchQuestsOn('https://zinc', answer(200, { quests: false }))).toBe(false);
+    expect(await fetchQuestsOn('https://zinc', answer(200, { quests: 'true' }))).toBe(false);
+  });
+
+  it('is off for a zinc without the endpoint (404), errors and network failures', async () => {
+    expect(await fetchQuestsOn('https://zinc', answer(404, { quests: true }))).toBe(false);
+    expect(await fetchQuestsOn('https://zinc', answer(500, {}))).toBe(false);
+    const down = (async () => {
+      throw new Error('offline');
+    }) as unknown as typeof fetch;
+    expect(await fetchQuestsOn('https://zinc', down)).toBe(false);
   });
 });
 
