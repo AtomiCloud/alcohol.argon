@@ -1,3 +1,11 @@
+## [1.51.1](https://github.com/AtomiCloud/alcohol.argon/compare/v1.51.0...v1.51.1) (2026-12-29)
+
+
+### 🐛 Bug Fixes 🐛
+
+* pichu app links also trust the upload key ([eab3b14](https://github.com/AtomiCloud/alcohol.argon/commit/eab3b149f10fbc95a02b7dc0ca7abc8f4041f68a))
+* pichu app links also trust the upload key ([#132](https://github.com/AtomiCloud/alcohol.argon/issues/132)) ([e118024](https://github.com/AtomiCloud/alcohol.argon/commit/e11802492f8d5965f46f51a29ac096db2320b081))
+
 ## [1.51.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.50.0...v1.51.0) (2026-12-28)
 
 
