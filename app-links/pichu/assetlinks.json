@@ -5,7 +5,8 @@
       "namespace": "android_app",
       "package_name": "cloud.durian.pichu.alcohol.neon.app",
       "sha256_cert_fingerprints": [
-        "EB:35:B8:4C:5A:7F:59:E1:9E:C0:E8:70:60:6E:6A:83:62:6F:EA:C3:CE:F4:95:3B:73:57:2A:1D:46:E1:32:0A"
+        "EB:35:B8:4C:5A:7F:59:E1:9E:C0:E8:70:60:6E:6A:83:62:6F:EA:C3:CE:F4:95:3B:73:57:2A:1D:46:E1:32:0A",
+        "BC:44:92:1E:DB:2F:43:60:25:E4:CF:68:8A:2A:8A:61:FF:FF:0F:82:BD:03:38:C6:91:26:E3:B8:F8:10:17:72"
       ]
     }
   }
