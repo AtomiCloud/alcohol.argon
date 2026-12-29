@@ -99,15 +99,18 @@ export default function FriendInvitePage({ code, store, copyLink }: Props) {
 }
 
 /** The page's props for a code and a phone; notFound for anything that can't be a code. */
-export function friendInviteProps(
+export async function friendInviteProps(
   code: unknown,
   userAgent: string | undefined,
-  site: { questsOn: boolean; appUrl: string; neon: { bundleId: string; appleId: string } },
-): GetServerSidePropsResult<Props> {
+  site: { questsOn: () => Promise<boolean>; appUrl: string; neon: { bundleId: string; appleId: string } },
+): Promise<GetServerSidePropsResult<Props>> {
   const raw = typeof code === 'string' ? code.toLowerCase() : '';
   if (!/^[a-z0-9]{4,32}$/.test(raw)) return { notFound: true };
   const platform = platformOf(userAgent);
-  const invite = handoffLink(site.questsOn, site.appUrl, `/f/${raw}`);
+  // Only a phone installs the app, so only a phone asks zinc: crawlers and
+  // computers get the page without waiting on it.
+  const questsOn = platform !== 'other' && (await site.questsOn());
+  const invite = handoffLink(questsOn, site.appUrl, `/f/${raw}`);
   return {
     props: {
       code: raw,
@@ -121,7 +124,7 @@ export function friendInviteProps(
 // get the Open Graph tags in the HTML.
 export const getServerSideProps = withServerSideAtomi({ ...buildTime, guard: 'public' }, async (context, { config }) =>
   friendInviteProps(context.params?.code, context.req.headers['user-agent'], {
-    questsOn: await fetchQuestsOn(config.common.clients.alcohol.zinc.url),
+    questsOn: () => fetchQuestsOn(config.common.clients.alcohol.zinc.url),
     appUrl: config.common.app.url,
     neon: config.server.neon,
   }),

@@ -6,8 +6,8 @@ const APP_URL = 'https://lazytax.club';
 const { default: FriendInvitePage, friendInviteProps } = await import('@/pages/f/[code]');
 
 const neon = { bundleId: 'cloud.durian.pichu.alcohol.neon.app', appleId: '6837944912' };
-const off = { questsOn: false, appUrl: APP_URL, neon };
-const on = { questsOn: true, appUrl: 'https://argon-pichu.test', neon };
+const off = { questsOn: async () => false, appUrl: APP_URL, neon };
+const on = { questsOn: async () => true, appUrl: 'https://argon-pichu.test', neon };
 const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15';
 const pixel = 'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 Chrome/131.0 Mobile';
 
@@ -40,8 +40,8 @@ describe('/f/[code] getServerSideProps', () => {
 });
 
 describe('/f/[code] store link', () => {
-  it('with quests on, hands the invite to the app: Play referrer on Android, a copied link on iPhone', () => {
-    expect(friendInviteProps('K7m2QD', pixel, on)).toEqual({
+  it('with quests on, hands the invite to the app: Play referrer on Android, a copied link on iPhone', async () => {
+    expect(await friendInviteProps('K7m2QD', pixel, on)).toEqual({
       props: {
         code: 'k7m2qd',
         store:
@@ -49,7 +49,7 @@ describe('/f/[code] store link', () => {
         copyLink: null,
       },
     });
-    expect(friendInviteProps('K7m2QD', iphone, on)).toEqual({
+    expect(await friendInviteProps('K7m2QD', iphone, on)).toEqual({
       props: {
         code: 'k7m2qd',
         store: 'https://apps.apple.com/app/id6837944912',
@@ -58,17 +58,37 @@ describe('/f/[code] store link', () => {
     });
   });
 
-  it('with quests off, sends phones to the plain store and copies nothing', () => {
-    expect(friendInviteProps('k7m2qd', pixel, off)).toEqual({
+  it('with quests off, sends phones to the plain store and copies nothing', async () => {
+    expect(await friendInviteProps('k7m2qd', pixel, off)).toEqual({
       props: {
         code: 'k7m2qd',
         store: 'https://play.google.com/store/apps/details?id=cloud.durian.pichu.alcohol.neon.app',
         copyLink: null,
       },
     });
-    expect(friendInviteProps('k7m2qd', iphone, off)).toEqual({
+    expect(await friendInviteProps('k7m2qd', iphone, off)).toEqual({
       props: { code: 'k7m2qd', store: 'https://apps.apple.com/app/id6837944912', copyLink: null },
     });
+  });
+});
+
+describe('/f/[code] zinc', () => {
+  it('asks zinc for the switch only for a phone with a valid code', async () => {
+    let asks = 0;
+    const counting = {
+      ...on,
+      questsOn: async () => {
+        asks++;
+        return true;
+      },
+    };
+    const desktop = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15';
+    await friendInviteProps('k7m2qd', desktop, counting);
+    await friendInviteProps('k7m2qd', undefined, counting); // a link-preview crawler
+    await friendInviteProps('bad-code', pixel, counting);
+    expect(asks).toBe(0);
+    await friendInviteProps('k7m2qd', pixel, counting);
+    expect(asks).toBe(1);
   });
 });
 

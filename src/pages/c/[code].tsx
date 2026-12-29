@@ -165,9 +165,13 @@ export const getServerSideProps = withServerSideAtomi(
     const code = questCode(context.params?.code);
     if (!code) return { notFound: true };
     const zinc = config.common.clients.alcohol.zinc.url;
-    const [state, questsOn] = await Promise.all([fetchQuestLink(zinc, code), fetchQuestsOn(zinc)]);
-    const { neon } = config.server;
     const platform = platformOf(context.req.headers['user-agent']);
+    // Only a phone installs the app, so only a phone asks for the switch.
+    const [state, questsOn] = await Promise.all([
+      fetchQuestLink(zinc, code),
+      platform === 'other' ? false : fetchQuestsOn(zinc),
+    ]);
+    const { neon } = config.server;
     const invite = handoffLink(questsOn, config.common.app.url, `/c/${code}`);
     return {
       props: {
