@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import { useConfig } from '@/adapters/external/Provider';
+import { useStakesOn } from '@/lib/features';
 import { Send, Instagram, MessageSquare, Twitter, Mail } from 'lucide-react';
 import { FaDiscord, FaWhatsapp, FaTiktok } from 'react-icons/fa';
 
 export function Footer() {
   const { common } = useConfig();
+  const stakes = useStakesOn();
   const appName = common.app.name;
   const year = new Date().getFullYear();
 
@@ -112,14 +114,16 @@ export function Footer() {
                     Pricing
                   </Link>
                 </li>
-                <li>
-                  <Link
-                    className="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors"
-                    href="/charities"
-                  >
-                    Charities
-                  </Link>
-                </li>
+                {stakes && (
+                  <li>
+                    <Link
+                      className="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors"
+                      href="/charities"
+                    >
+                      Charities
+                    </Link>
+                  </li>
+                )}
                 <li>
                   <Link
                     className="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-100 transition-colors"

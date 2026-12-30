@@ -1,3 +1,6 @@
+import type { GetServerSidePropsResult } from 'next';
+import { withServerSideAtomi } from '@/adapters/atomi/next';
+import { buildTime } from '@/adapters/external/core';
 import Head from 'next/head';
 import Link from 'next/link';
 import ScrollReveal from '@/lib/animations/ScrollReveal';
@@ -5,8 +8,10 @@ import { Button } from '@/components/ui/button';
 import HowWeMakeMoney from '@/components/landing/HowWeMakeMoney';
 import StakesExplained from '@/components/landing/StakesExplained';
 import Transparency from '@/components/landing/Transparency';
+import { useStakesOn } from '@/lib/features';
 
 export default function AboutPage() {
+  const stakes = useStakesOn();
   return (
     <>
       <Head>
@@ -31,7 +36,8 @@ export default function AboutPage() {
           </h1>
           <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
             LazyTax started as a personal system for staying accountable without shame or overwhelm. Today we help
-            thousands of people layer gentle stakes, earned flexibility, and celebration into the habits that matter.
+            thousands of people layer gentle {stakes ? 'stakes' : 'accountability'}, earned flexibility, and celebration
+            into the habits that matter.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Button asChild size="lg" variant="default">
@@ -50,8 +56,8 @@ export default function AboutPage() {
             <h2 className="text-2xl sm:text-3xl font-semibold text-slate-900 dark:text-white">Our mission</h2>
             <p className="text-slate-600 dark:text-slate-300">
               Build the most compassionate accountability system on earth. We believe change sticks when you combine
-              lightweight habits, transparent stakes, and meaningful celebration. LazyTax provides the rails so you can
-              focus on doing the reps.
+              lightweight habits, {stakes ? 'transparent stakes' : 'real accountability'}, and meaningful celebration.
+              LazyTax provides the rails so you can focus on doing the reps.
             </p>
             <p className="text-slate-600 dark:text-slate-300">
               Every product decision is measured against one question: will this help you stay consistent on your best
@@ -69,10 +75,17 @@ export default function AboutPage() {
                 <span className="font-semibold text-slate-900 dark:text-white">Small loops.</span> Weekly releases keep
                 the product evolving while protecting your streaks.
               </li>
-              <li className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-white/80 dark:bg-slate-900/40">
-                <span className="font-semibold text-slate-900 dark:text-white">Transparent impact.</span> When you miss
-                and donate, 100% goes to the charity you choose—receipts are published publicly.
-              </li>
+              {stakes ? (
+                <li className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-white/80 dark:bg-slate-900/40">
+                  <span className="font-semibold text-slate-900 dark:text-white">Transparent impact.</span> When you
+                  miss and donate, 100% goes to the charity you choose—receipts are published publicly.
+                </li>
+              ) : (
+                <li className="rounded-xl border border-slate-200 dark:border-slate-800 p-4 bg-white/80 dark:bg-slate-900/40">
+                  <span className="font-semibold text-slate-900 dark:text-white">Private by default.</span> Only the
+                  friends you choose see your misses, and we never sell your data.
+                </li>
+              )}
             </ul>
           </div>
         </div>
@@ -124,3 +137,9 @@ export default function AboutPage() {
     </>
   );
 }
+
+// Server rendered so the page knows whether money stakes are on (_stakesOn).
+export const getServerSideProps = withServerSideAtomi(
+  { ...buildTime, guard: 'public' },
+  async (): Promise<GetServerSidePropsResult<Record<string, never>>> => ({ props: {} }),
+);

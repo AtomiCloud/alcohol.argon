@@ -11,7 +11,9 @@ import {
   DollarSign,
   Link2,
   Lock,
+  Users,
 } from 'lucide-react';
+import { useStakesOn } from '@/lib/features';
 import { Badge } from '@/components/ui/badge';
 
 type FeatureTier = 'pro' | 'ultimate' | 'both';
@@ -22,6 +24,10 @@ interface Feature {
   description: string;
   tier?: FeatureTier;
   tooltipText?: string;
+  /** Only about money stakes: left out while they are switched off. */
+  stakesOnly?: boolean;
+  /** What changes while money stakes are switched off. */
+  off?: Partial<Pick<Feature, 'icon' | 'title' | 'description'>>;
 }
 
 const features: Feature[] = [
@@ -34,26 +40,35 @@ const features: Feature[] = [
     icon: DollarSign,
     title: 'Optional Stakes',
     description: 'Choose your amount (USD $1-2+). 100% goes to your chosen charity if you miss.',
+    off: {
+      icon: Users,
+      title: 'Friend Accountability',
+      description: 'Pick friends who get a heads up if you miss a day.',
+    },
   },
   {
     icon: Pause,
     title: 'Monthly Skips',
     description: "Voluntary pauses that won't damage your streak or charge you.",
+    off: { description: "Voluntary pauses that won't damage your streak." },
   },
   {
     icon: Gift,
     title: 'Milestone Rewards',
     description: 'Free months at 50, 200, 500 days. Charity donation at 100 days.',
+    off: { description: 'Free months at 50, 200 and 500 days.' },
   },
   {
     icon: TrendingUp,
     title: 'Clear Analytics',
     description: 'Track streaks, view donation history, and celebrate progress.',
+    off: { description: 'Track streaks, see your history, and celebrate progress.' },
   },
   {
     icon: Heart,
     title: 'Transparent Giving',
     description: 'Monthly livestream of all donations. See where every dollar goes.',
+    stakesOnly: true,
   },
   {
     icon: Shield,
@@ -94,6 +109,7 @@ const features: Feature[] = [
     icon: Lock,
     title: 'Debt Cap',
     description: 'Set a maximum monthly limit on potential donations for peace of mind.',
+    stakesOnly: true,
     tier: 'ultimate',
     tooltipText: 'Available in Ultimate plan only',
   },
@@ -123,6 +139,8 @@ const TierBadges = ({ tier }: { tier: FeatureTier }) => {
 };
 
 export default function FeaturesSummary() {
+  const stakes = useStakesOn();
+  const shown = stakes ? features : features.filter(f => !f.stakesOnly).map(f => ({ ...f, ...f.off }));
   return (
     <section className="relative overflow-hidden py-16 sm:py-20" data-reveal>
       <div
@@ -139,7 +157,7 @@ export default function FeaturesSummary() {
           </p>
         </div>
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {features.map((feature, idx) => {
+          {shown.map((feature, idx) => {
             const Icon = feature.icon;
             return (
               <div

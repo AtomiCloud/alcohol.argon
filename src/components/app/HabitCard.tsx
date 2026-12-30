@@ -30,6 +30,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { toHM } from '@/lib/utility/habit-utils';
+import { useStakesOn } from '@/lib/features';
 
 interface HabitCardProps {
   habit: HabitOverviewHabitRes;
@@ -106,6 +107,7 @@ export function HabitCard({
   showStreaks = false,
 }: HabitCardProps) {
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const stakes = useStakesOn();
   const stake = habit.stake?.amount || 0;
   const stakeCurrency = habit.stake?.currency || 'USD';
   const stakeLabel = stake > 0 ? `${stakeCurrency} ${stake.toFixed(2)}` : 'None';
@@ -402,12 +404,15 @@ export function HabitCard({
                 {/* Stake & Time Left block */}
                 <div>
                   <div className="text-[11px] uppercase tracking-wide text-slate-500 dark:text-slate-400">
-                    Stake{' '}
+                    {stakes ? 'Stake' : 'Today'}{' '}
                     {!isCompleteToday && timeLeftMinutes > 0 && (
                       <span className="text-amber-600">• {timeLeftLabel} left</span>
                     )}
                   </div>
-                  <div className="mt-1 text-sm text-slate-700 dark:text-slate-300 flex items-center gap-2 flex-wrap">
+                  <div
+                    hidden={!stakes}
+                    className="mt-1 text-sm text-slate-700 dark:text-slate-300 flex items-center gap-2 flex-wrap"
+                  >
                     {stake > 0 ? (
                       <Badge className="px-2 py-0.5 text-[10px] bg-emerald-500/15 text-emerald-700 border border-emerald-200 dark:bg-emerald-400/10 dark:text-emerald-300 dark:border-emerald-900/40">
                         {stakeLabel} {charityName ? `→ ${charityName}` : ''}

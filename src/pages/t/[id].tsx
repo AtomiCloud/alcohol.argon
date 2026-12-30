@@ -4,7 +4,11 @@ import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Nfc } from 'lucide-react';
+import type { GetServerSidePropsResult } from 'next';
 import { useConfig } from '@/adapters/external/Provider';
+import { withServerSideAtomi } from '@/adapters/atomi/next';
+import { buildTime } from '@/adapters/external/core';
+import { useStakesOn } from '@/lib/features';
 
 // Fallback landing for NFC habit tags (lazytax.club/t/{tagId}). Owners with the
 // app never see this page — the OS intercepts /t/* via Universal/App Links and
@@ -13,6 +17,7 @@ import { useConfig } from '@/adapters/external/Provider';
 // resolves nothing and shows no habit data (tag ids mean nothing without the
 // owner's auth).
 export default function NfcTagLandingPage() {
+  const stakes = useStakesOn();
   const { common } = useConfig();
   const appName = common.app.name;
 
@@ -36,7 +41,9 @@ export default function NfcTagLandingPage() {
             </div>
             <CardTitle>This is a {appName} habit tag</CardTitle>
             <CardDescription>
-              Someone taps this tag every day to keep a habit — miss a day and their stake goes to charity.
+              {stakes
+                ? 'Someone taps this tag every day to keep a habit — miss a day and their stake goes to charity.'
+                : 'Someone taps this tag every day to keep a habit.'}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -55,6 +62,8 @@ export default function NfcTagLandingPage() {
 
 // Force SSR: dynamic routes need a data-fetching method under the Pages
 // Router, and this page must render for any tag id without a build-time list.
-export async function getServerSideProps() {
-  return { props: {} };
-}
+// Through withServerSideAtomi so the page knows whether money stakes are on (_stakesOn).
+export const getServerSideProps = withServerSideAtomi(
+  { ...buildTime, guard: 'public' },
+  async (): Promise<GetServerSidePropsResult<Record<string, never>>> => ({ props: {} }),
+);

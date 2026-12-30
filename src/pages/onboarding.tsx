@@ -23,6 +23,7 @@ import { useFreeLoader } from '@/lib/content/providers/useFreeLoader';
 import { useEnhancedFormUrlState } from '@/lib/urlstate/useEnhancedFormUrlState';
 import { getClientTimezone } from '@/lib/utility/timezone-detection';
 import { createConfiguration } from '@/lib/onboard/create-configuration';
+import { useStakesOn } from '@/lib/features';
 
 type OnboardingPageData = {
   charity: CharityPrincipalRes;
@@ -33,6 +34,7 @@ type OnboardingPageProps = {
 };
 
 export default function OnboardingPage({ initial }: OnboardingPageProps) {
+  const stakes = useStakesOn();
   const api = useSwaggerClients();
   const problemReporter = useProblemReporter();
   const router = useRouter();
@@ -145,8 +147,8 @@ export default function OnboardingPage({ initial }: OnboardingPageProps) {
                   </p>
                 </div>
 
-                {/* Default Charity */}
-                <div className="space-y-2">
+                {/* Default Charity: only for money stakes. The default from the link is still saved. */}
+                <div className="space-y-2" hidden={!stakes}>
                   <label
                     htmlFor="charity"
                     className="text-sm font-medium text-slate-700 dark:text-slate-300 flex items-center gap-2"

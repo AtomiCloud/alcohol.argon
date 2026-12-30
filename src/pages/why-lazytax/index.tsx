@@ -1,3 +1,6 @@
+import type { GetServerSidePropsResult } from 'next';
+import { withServerSideAtomi } from '@/adapters/atomi/next';
+import { buildTime } from '@/adapters/external/core';
 import Head from 'next/head';
 import Link from 'next/link';
 import FeaturesSummary from '@/components/landing/FeaturesSummary';
@@ -48,3 +51,9 @@ export default function WhyLazyTaxPage() {
     </>
   );
 }
+
+// Server rendered so the page knows whether money stakes are on (_stakesOn).
+export const getServerSideProps = withServerSideAtomi(
+  { ...buildTime, guard: 'public' },
+  async (): Promise<GetServerSidePropsResult<Record<string, never>>> => ({ props: {} }),
+);

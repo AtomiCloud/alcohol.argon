@@ -1,3 +1,6 @@
+import type { GetServerSidePropsResult } from 'next';
+import { withServerSideAtomi } from '@/adapters/atomi/next';
+import { buildTime } from '@/adapters/external/core';
 import Head from 'next/head';
 import Link from 'next/link';
 import ScrollReveal from '@/lib/animations/ScrollReveal';
@@ -5,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { SignInCTA } from '@/components/ui/sign-in-cta';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { useStakesOn } from '@/lib/features';
 
 interface Reference {
   title: string;
@@ -21,6 +25,8 @@ interface ReferenceSection {
   title: string;
   description: string;
   references: Reference[];
+  /** About money stakes: left out while they are switched off. */
+  stakes?: boolean;
 }
 
 const referenceSections: ReferenceSection[] = [
@@ -78,6 +84,7 @@ const referenceSections: ReferenceSection[] = [
   },
   {
     id: 'financial-incentives',
+    stakes: true,
     title: 'Financial Incentives & Behavior Change',
     description: 'Clinical evidence on how monetary stakes influence adherence.',
     references: [
@@ -139,6 +146,8 @@ const referenceSections: ReferenceSection[] = [
 ];
 
 export default function ReferencesPage() {
+  const stakes = useStakesOn();
+  const sections = referenceSections.filter(section => stakes || !section.stakes);
   return (
     <>
       <Head>
@@ -172,7 +181,7 @@ export default function ReferencesPage() {
           </div>
           <nav aria-label="Reference categories" className="pt-6">
             <div className="flex flex-wrap justify-center gap-3">
-              {referenceSections.map(section => (
+              {sections.map(section => (
                 <Link
                   key={section.id}
                   href={`#${section.id}`}
@@ -189,7 +198,7 @@ export default function ReferencesPage() {
           </nav>
         </div>
       </section>
-      {referenceSections.map(section => (
+      {sections.map(section => (
         <section key={section.id} id={section.id} className="py-12 sm:py-16 bg-white dark:bg-slate-950" data-reveal>
           <div className="container mx-auto px-6 sm:px-8 max-w-5xl space-y-10">
             <header className="space-y-4 text-center md:text-left">
@@ -277,3 +286,9 @@ export default function ReferencesPage() {
     </>
   );
 }
+
+// Server rendered so the page knows whether money stakes are on (_stakesOn).
+export const getServerSideProps = withServerSideAtomi(
+  { ...buildTime, guard: 'public' },
+  async (): Promise<GetServerSidePropsResult<Record<string, never>>> => ({ props: {} }),
+);

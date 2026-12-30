@@ -50,7 +50,7 @@ const problem = { type: 'urn:problem:unavailable', title: 'Unavailable', status:
 // The server HTML of /app, with React's text separators removed so "1/3" reads as one string.
 function renderApp(protection: ResultSerial<ProtectionBalanceRes, Problem>) {
   const html = serverRender('/app', AppPage, { initial, protection }).body.replace(/<!-- -->/g, '');
-  const freezeAt = html.indexOf('To Donate');
+  const freezeAt = html.indexOf('Best Streak');
   const skipsAt = html.indexOf('Skips Left');
   return { html, freezes: html.slice(freezeAt, skipsAt), skips: html.slice(skipsAt, skipsAt + 600) };
 }

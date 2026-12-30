@@ -31,7 +31,7 @@ const onboardingMessages = {
     description: 'Just a few more details to get you started with LazyTax.',
     icon: User,
     action: 'Go to Setup',
-    actionHint: 'Complete your timezone and charity preferences',
+    actionHint: 'Complete your timezone preferences',
   },
 } as const;
 

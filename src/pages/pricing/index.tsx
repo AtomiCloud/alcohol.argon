@@ -10,10 +10,12 @@ import { withServerSideAtomi } from '@/adapters/atomi/next';
 import type { CatalogPlan } from '@/lib/billing/freeze-copy';
 import type { ResultSerial } from '@/lib/monads/result';
 import type { Problem } from '@/lib/problem/core';
+import { useStakesOn } from '@/lib/features';
 
 type PricingPageProps = { plans: ResultSerial<CatalogPlan[], Problem> };
 
 export default function PricingPage({ plans }: PricingPageProps) {
+  const stakes = useStakesOn();
   return (
     <>
       <Head>
@@ -37,8 +39,9 @@ export default function PricingPage({ plans }: PricingPageProps) {
             Plans that grow with your habits
           </h1>
           <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
-            Start for free, add optional stakes when you are ready, and scale up to unlock freezes, analytics, and
-            deeper guardrails. We keep everything flexible, transparent, and aligned with lasting behavior change.
+            Start for free, add {stakes ? 'optional stakes' : 'friends for accountability'} when you are ready, and
+            scale up to unlock freezes, analytics, and deeper guardrails. We keep everything flexible, transparent, and
+            aligned with lasting behavior change.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <SignInCTA size="lg">Get started</SignInCTA>

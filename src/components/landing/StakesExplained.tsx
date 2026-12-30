@@ -1,6 +1,9 @@
 import Image from 'next/image';
+import { useStakesOn } from '@/lib/features';
 
+// Only about money stakes: hidden while they are switched off.
 export default function StakesExplained() {
+  if (!useStakesOn()) return null;
   return (
     <section className="py-16 sm:py-20" data-reveal>
       <div className="container mx-auto px-6 sm:px-8 max-w-5xl">

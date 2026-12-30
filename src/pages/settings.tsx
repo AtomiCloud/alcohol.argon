@@ -18,6 +18,7 @@ import CharitySelector from '@/components/app/CharitySelector';
 import TimezoneComboBox from '@/components/app/TimezoneComboBox';
 import { getTimezoneOptions } from '@/lib/utility/timezones';
 import { FieldCard } from '@/components/ui/field-card';
+import { useStakesOn } from '@/lib/features';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useHasPaymentConsent, useUserId } from '@/lib/auth/use-user';
 import { usePaymentConsent } from '@/lib/payment/use-payment-consent';
@@ -27,6 +28,7 @@ import { useEnhancedFormUrlState } from '@/lib/urlstate/useEnhancedFormUrlState'
 import { loadSettingsPage, type SettingsPageData, type SettingsPageProps } from '@/lib/settings-page-data';
 
 export default function SettingsPage({ initial }: SettingsPageProps) {
+  const stakes = useStakesOn();
   const api = useSwaggerClients();
   const problemReporter = useProblemReporter();
   const router = useRouter();
@@ -137,7 +139,7 @@ export default function SettingsPage({ initial }: SettingsPageProps) {
             Settings
           </h1>
           <p className="text-slate-600 dark:text-slate-400 mt-2">Manage your account preferences</p>
-          {hasPaymentConsent && (
+          {stakes && hasPaymentConsent && (
             <p className="mt-2 text-xs text-slate-500 dark:text-slate-500">
               Payment consent active — you can remove it below.
             </p>
@@ -158,16 +160,19 @@ export default function SettingsPage({ initial }: SettingsPageProps) {
             />
           </FieldCard>
 
-          <FieldCard
-            label="Default Charity"
-            subtitle="It affects the default charity that is chosen when creating habit"
-            restriction="You can change this anytime"
-            contentClassName="space-y-2"
-          >
-            <CharitySelector charity={data.charity ?? undefined} returnCharityParam="charity" />
-          </FieldCard>
+          {/* Charity and card on file are only for money stakes: hidden while they are switched off. */}
+          {stakes && (
+            <FieldCard
+              label="Default Charity"
+              subtitle="It affects the default charity that is chosen when creating habit"
+              restriction="You can change this anytime"
+              contentClassName="space-y-2"
+            >
+              <CharitySelector charity={data.charity ?? undefined} returnCharityParam="charity" />
+            </FieldCard>
+          )}
 
-          {hasPaymentConsent && (
+          {stakes && hasPaymentConsent && (
             <FieldCard
               label="Payment Consent"
               subtitle="You have active payment consent on file"
@@ -216,7 +221,7 @@ export default function SettingsPage({ initial }: SettingsPageProps) {
             </Button>
           </FieldCard>
 
-          {!hasPaymentConsent && (
+          {stakes && !hasPaymentConsent && (
             <FieldCard
               label="Payment Consent"
               subtitle="Set up payment consent to enable stakes and donations"

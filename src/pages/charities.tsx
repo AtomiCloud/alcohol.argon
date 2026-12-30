@@ -477,7 +477,9 @@ export default function CharitiesPage({ initialResults, filterOptions, initialQu
 
 export const getServerSideProps = withServerSideAtomi(
   { ...buildTime, guard: 'public' },
-  async (context, { apiTree }): Promise<GetServerSidePropsResult<CharitiesPageProps>> => {
+  async (context, { apiTree, stakesOn }): Promise<GetServerSidePropsResult<CharitiesPageProps>> => {
+    // Charities are only for money stakes: not found while they are switched off.
+    if (!(await stakesOn())) return { notFound: true };
     const api = apiTree.alcohol.zinc.api;
 
     // Read query params from URL

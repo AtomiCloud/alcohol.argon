@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Quote, Star } from 'lucide-react';
+import { useStakesOn } from '@/lib/features';
 
 const stats = [
   { label: 'on research list', value: '200+', gradient: 'from-orange-500 to-amber-500' },
@@ -10,6 +11,7 @@ const stats = [
 const testimonials = [
   {
     name: 'Amanda, Product Lead',
+    stakes: true,
     quote:
       'LazyTax finally gave me a system that rewards streaks without punishing the occasional miss. The optional stakes keep me honest, and the freezes make it humane.',
   },
@@ -20,13 +22,16 @@ const testimonials = [
   },
   {
     name: 'Priya, Health Coach',
+    stakes: true,
     quote:
       'Clients love that they can set small stakes and see where every dollar goes. I recommend LazyTax in every onboarding session because the accountability is compassionate.',
   },
 ];
 
 export default function SocialProof() {
-  const items = useMemo(() => testimonials, []);
+  const stakes = useStakesOn();
+  // Quotes about money stakes are left out while they are switched off.
+  const items = useMemo(() => testimonials.filter(t => stakes || !t.stakes), [stakes]);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
