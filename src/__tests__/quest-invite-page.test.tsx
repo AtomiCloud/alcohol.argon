@@ -61,6 +61,19 @@ describe('fetchQuestLink', () => {
     expect(state?.kind === 'live' && state.preview.goal).toBe('Walk 20 min');
   });
 
+  it('says a quest is full only when zinc says full: true', async () => {
+    const full = await fetchQuestLink(
+      'https://zinc',
+      'k7Pq2XwT9a',
+      answer(200, { ...mia, memberCount: 20, full: true }),
+    );
+    expect(full).toEqual({ kind: 'full', preview: { inviter: 'Mia', goal: 'Walk 20 min a day', memberCount: 20 } });
+    // An older zinc sends no flag: still a live invite.
+    expect((await fetchQuestLink('https://zinc', 'k7Pq2XwT9a', answer(200, mia)))?.kind).toBe('live');
+    const open = await fetchQuestLink('https://zinc', 'k7Pq2XwT9a', answer(200, { ...mia, full: false }));
+    expect(open?.kind).toBe('live');
+  });
+
   it('tells an expired link (410) from an ended quest (409)', async () => {
     expect(await fetchQuestLink('https://zinc', 'OLD0000', answer(410, {}))).toEqual({ kind: 'expired' });
     expect(await fetchQuestLink('https://zinc', 'END0000', answer(409, {}))).toEqual({ kind: 'ended' });
@@ -143,6 +156,19 @@ describe('/c/[code] page', () => {
     const unknown = render({ code: 'GONE000', state: null, ...phone }).body;
     expect(unknown).toContain('A friend saved you a spot');
     expect(unknown).not.toContain('expired');
+  });
+
+  it('offers to start your own when the quest is full, with no spot saved', () => {
+    const full = { kind: 'full' as const, preview: { ...live.preview, memberCount: 20 } };
+    const { body } = render({ code: 'k7Pq2XwT9a', state: full, ...phone });
+    expect(body).toContain('This quest is full');
+    expect(body).toContain('Start the same one with your friends.');
+    expect(body).toContain('Get the app and start your own');
+    expect(body).toContain('Walk 20 min a day');
+    expect(body).not.toContain('saved you a spot');
+    expect(body).not.toContain('Get LazyTax, free');
+    // The app's own page offers Start my own too.
+    expect(body).toContain('I have the app');
   });
 
   it('hides "I have the app" on a computer', () => {
