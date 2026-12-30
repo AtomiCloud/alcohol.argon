@@ -23,7 +23,13 @@ export interface QuestPreview {
 }
 
 /** What zinc says about a code. null: unknown code, or zinc did not answer. */
-export type LinkState = { kind: 'live'; preview: QuestPreview } | { kind: 'expired' } | { kind: 'ended' } | null;
+export type LinkState =
+  | { kind: 'live'; preview: QuestPreview }
+  /** 20 friends already: the friend can start the same quest with their own friends. */
+  | { kind: 'full'; preview: QuestPreview }
+  | { kind: 'expired' }
+  | { kind: 'ended' }
+  | null;
 
 interface Props {
   code: string;
@@ -60,12 +66,14 @@ export async function fetchQuestLink(zincUrl: string, code: string, fetchFn: typ
       task?: unknown;
       daysOfWeek?: unknown;
       memberCount?: unknown;
+      full?: unknown;
     };
     if (typeof body.inviterUsername !== 'string' || body.inviterUsername === '') return null;
     const task = typeof body.task === 'string' && body.task !== '' ? body.task : String(body.name ?? '');
     const everyDay = Array.isArray(body.daysOfWeek) && body.daysOfWeek.length === 7;
     return {
-      kind: 'live',
+      // Older zincs send no `full`: the page then offers Join, as before.
+      kind: body.full === true ? 'full' : 'live',
       preview: {
         inviter: body.inviterUsername,
         goal: `${task}${everyDay ? ' a day' : ''}`,
@@ -79,6 +87,7 @@ export async function fetchQuestLink(zincUrl: string, code: string, fetchFn: typ
 
 function words(state: LinkState, appName: string): { title: string; line: string | null } {
   if (state?.kind === 'live') return { title: `${state.preview.inviter} saved you a spot`, line: state.preview.goal };
+  if (state?.kind === 'full') return { title: 'This quest is full', line: state.preview.goal };
   if (state?.kind === 'expired') return { title: 'This link has expired', line: 'Ask your friend for a new one' };
   if (state?.kind === 'ended') return { title: 'This quest has ended', line: `Start your own in ${appName}` };
   return { title: 'A friend saved you a spot', line: null };
@@ -104,6 +113,8 @@ export default function QuestInvitePage({ code, state, store, copyLink = null, a
   const appName = common.app.name;
   const { title, line } = words(state, appName);
   const live = state?.kind === 'live' ? state.preview : null;
+  const full = state?.kind === 'full';
+  const faces = state?.kind === 'live' || state?.kind === 'full' ? state.preview : null;
   const seo = usePageSEO({
     title: live ? title : `Join my quest on ${appName}`,
     description: live ? (line ?? '') : 'Do a habit together with friends.',
@@ -129,10 +140,15 @@ export default function QuestInvitePage({ code, state, store, copyLink = null, a
             {title}
           </h1>
           {line && <p className="text-center text-[15px] leading-[1.4] text-[#6f5747] dark:text-[#ddd3c8]">{line}</p>}
-          {live && (
+          {full && (
+            <p className="pt-3 text-center text-lg leading-[1.35] [text-wrap:balance]">
+              Start the same one with your friends.
+            </p>
+          )}
+          {faces && (
             <div className="mt-4 flex justify-center gap-1.5">
-              <Face>{live.inviter.charAt(0).toUpperCase()}</Face>
-              {live.memberCount > 1 && <Face open>{`+${live.memberCount - 1}`}</Face>}
+              <Face>{faces.inviter.charAt(0).toUpperCase()}</Face>
+              {faces.memberCount > 1 && <Face open>{`+${faces.memberCount - 1}`}</Face>}
             </div>
           )}
           <div className="min-h-10 flex-1" />
@@ -141,7 +157,7 @@ export default function QuestInvitePage({ code, state, store, copyLink = null, a
             copy={copyLink}
             className="flex min-h-[50px] w-full items-center justify-center rounded-[13px] bg-[#416078] px-3.5 py-2 text-base font-semibold text-white shadow-[inset_0_1px_rgba(255,255,255,.28),0_1.5px_#2b3f4f,0_2px_4px_rgba(20,48,74,.15),0_10px_24px_-10px_rgba(20,48,74,.5)] dark:bg-[#85caff] dark:text-[#132f45] dark:shadow-[inset_0_1px_rgba(255,255,255,.28),0_1.5px_#5885a8,0_2px_4px_rgba(20,48,74,.15),0_10px_24px_-10px_rgba(20,48,74,.5)]"
           >
-            {`Get ${appName}, free`}
+            {full ? 'Get the app and start your own' : `Get ${appName}, free`}
           </StoreLink>
           {appLink && state?.kind !== 'ended' && (
             <a
