@@ -1,3 +1,11 @@
+## [1.53.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.52.0...v1.53.0) (2026-12-30)
+
+
+### ✨ Features ✨
+
+* **quest:** invite page offers start your own when full ([#134](https://github.com/AtomiCloud/alcohol.argon/issues/134)) ([783e3cc](https://github.com/AtomiCloud/alcohol.argon/commit/783e3ccc48d93bcf53f060132f7e80fdbcc1a09d)), closes [#172](https://github.com/AtomiCloud/alcohol.argon/issues/172)
+* **quest:** invite page offers start your own when full ([cade876](https://github.com/AtomiCloud/alcohol.argon/commit/cade876fd0c6cd1dde9738eec1119877f5287b95))
+
 ## [1.52.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.51.1...v1.52.0) (2026-12-29)
 
 
