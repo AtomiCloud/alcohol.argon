@@ -10,6 +10,7 @@ const pages: [string, AppProps['Component'], object][] = [
   ['/why-lazytax', (await import('@/pages/why-lazytax')).default, {}],
   ['/research', (await import('@/pages/research')).default, {}],
   ['/blog', (await import('@/pages/blog')).default, {}],
+  ['/t/[id]', (await import('@/pages/t/[id]')).default, {}],
 ];
 
 // What a payment reviewer must not find on the public site while money stakes are switched off.
