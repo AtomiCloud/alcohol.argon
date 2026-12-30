@@ -13,6 +13,15 @@ const pages: [string, AppProps['Component'], object][] = [
   ['/t/[id]', (await import('@/pages/t/[id]')).default, {}],
 ];
 
+// Legal pages still talk about plan charges and refunds, so only the stake words are checked.
+const legalPages: [string, AppProps['Component']][] = [
+  ['/legal', (await import('@/pages/legal')).default],
+  ['/legal/terms', (await import('@/pages/legal/terms')).default],
+  ['/legal/privacy', (await import('@/pages/legal/privacy')).default],
+  ['/legal/refund', (await import('@/pages/legal/refund')).default],
+];
+const LEGAL_STAKES = /stake|charit|donat|donor|on the line|penalt|debt|forfeit|pledge/i;
+
 // What a payment reviewer must not find on the public site while money stakes are switched off.
 const MONEY_STAKES = /stake|charit|donat|on the line|charg|penalt|debt|forfeit/i;
 
@@ -32,9 +41,17 @@ describe('public pages while money stakes are switched off', () => {
     });
   }
 
+  for (const [path, Page] of legalPages) {
+    it(`${path} says nothing about stakes, penalties or donations`, () => {
+      expect(html(path, Page, {}, false).match(LEGAL_STAKES)?.[0]).toBeUndefined();
+    });
+  }
+
   it('shows them again when switched on', () => {
     const [path, Page, props] = pages[0];
     expect(html(path, Page, props, true)).toMatch(/stakes/i);
+    const [legalPath, Terms] = legalPages[1];
+    expect(html(legalPath, Terms, {}, true)).toMatch(/Habit Staking/);
   });
 });
 

@@ -3,8 +3,14 @@ import Link from 'next/link';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useConfig } from '@/adapters/external/Provider';
+import type { GetServerSidePropsResult } from 'next';
+import { withServerSideAtomi } from '@/adapters/atomi/next';
+import { buildTime } from '@/adapters/external/core';
+import { useStakesOn } from '@/lib/features';
 
-const legalVersions = [
+type LegalVersion = { date: string; description: string; changes: string[]; current: boolean };
+
+const legalVersions: LegalVersion[] = [
   {
     date: '2025-09-26',
     description: 'Initial LazyTax-specific version with CCPA/GDPR compliance and charity donation framework',
@@ -25,10 +31,21 @@ const legalVersions = [
   },
 ];
 
+// The same versions with the stake, penalty and charity changes left out, shown while money stakes are off.
+const STAKE_CHANGES = /donat|charity|donor|penalt|Pledge|fee transparency/i;
+const versionsWithoutStakes: LegalVersion[] = legalVersions.map(v => ({
+  ...v,
+  description: v.description.replace(' and charity donation framework', ''),
+  changes: v.changes.filter(c => !STAKE_CHANGES.test(c)),
+}));
+
 export default function LegalIndex() {
   const { common } = useConfig();
+  // Money stakes off: no penalties, charges on a miss or charity donations, so the text leaves them out.
+  const stakes = useStakesOn();
+  const versions = stakes ? legalVersions : versionsWithoutStakes;
   const appName = common.app.name;
-  const title = `${appName} — Legal Documents`;
+  const title = stakes ? `${appName} — Legal Documents` : `${appName}: Legal Documents`;
   const description = `Legal documents for ${appName} including privacy policy, terms & conditions, and refund policy with version history.`;
 
   return (
@@ -56,7 +73,7 @@ export default function LegalIndex() {
                 <CardTitle>Current Legal Documents</CardTitle>
                 <Badge variant="default">Active</Badge>
               </div>
-              <CardDescription>Currently effective legal documents (Version: {legalVersions[0].date})</CardDescription>
+              <CardDescription>Currently effective legal documents (Version: {versions[0].date})</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="grid md:grid-cols-3 gap-4">
@@ -84,7 +101,7 @@ export default function LegalIndex() {
                 >
                   <h3 className="font-semibold text-slate-900 dark:text-slate-100">Refund Policy</h3>
                   <p className="text-sm text-slate-600 dark:text-slate-400 mt-1">
-                    Refund rules for penalties and subscriptions
+                    {stakes ? 'Refund rules for penalties and subscriptions' : 'Refund rules for subscriptions'}
                   </p>
                 </Link>
               </div>
@@ -98,7 +115,7 @@ export default function LegalIndex() {
               <CardDescription>All versions of our legal documents with change summaries</CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              {legalVersions.map(version => (
+              {versions.map(version => (
                 <div key={version.date} className="border-l-4 border-slate-200 dark:border-slate-700 pl-4">
                   <div className="flex items-center gap-3 mb-2">
                     <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Version {version.date}</h3>
@@ -171,3 +188,8 @@ export default function LegalIndex() {
     </>
   );
 }
+
+export const getServerSideProps = withServerSideAtomi(
+  { ...buildTime, guard: 'public' },
+  async (): Promise<GetServerSidePropsResult<Record<string, never>>> => ({ props: {} }),
+);

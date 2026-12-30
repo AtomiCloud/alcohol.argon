@@ -3,6 +3,7 @@ import type { GetServerSidePropsResult } from 'next';
 import Head from 'next/head';
 import { withServerSideAtomi } from '@/adapters/atomi/next';
 import { buildTime } from '@/adapters/external/core';
+import { useStakesOn } from '@/lib/features';
 import { useSwaggerClients } from '@/adapters/external/Provider';
 import { useProblemReporter } from '@/adapters/problem-reporter/providers/hooks';
 import { Button } from '@/components/ui/button';
@@ -49,6 +50,7 @@ function formatDebt(problem: Problem): { detail: string; amount?: string } {
 export default function AccountDeletionPage({ authed }: AccountDeletionProps) {
   const api = useSwaggerClients();
   const problemReporter = useProblemReporter();
+  const stakes = useStakesOn();
   const [confirmText, setConfirmText] = useState('');
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [state, setState] = useState<DeleteState>({ kind: 'idle' });
@@ -138,7 +140,9 @@ export default function AccountDeletionPage({ authed }: AccountDeletionProps) {
                       <li>Your sign-in — you will be permanently logged out</li>
                     </ul>
                     <p className="mt-2 text-xs">
-                      Past charity-donation records are kept for accounting, with your personal details removed.
+                      {stakes
+                        ? 'Past charity-donation records are kept for accounting, with your personal details removed.'
+                        : 'Past payment records are kept for accounting, with your personal details removed.'}
                     </p>
                   </AlertDescription>
                 </Alert>

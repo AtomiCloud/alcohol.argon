@@ -1,13 +1,21 @@
 import Head from 'next/head';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useConfig } from '@/adapters/external/Provider';
+import type { GetServerSidePropsResult } from 'next';
+import { withServerSideAtomi } from '@/adapters/atomi/next';
+import { buildTime } from '@/adapters/external/core';
+import { useStakesOn } from '@/lib/features';
 //
 
 export default function PrivacyPolicy() {
   const { common, client } = useConfig();
+  // Money stakes off: no penalties, charges on a miss or charity donations, so the text leaves them out.
+  const stakes = useStakesOn();
   const appName = common.app.name;
-  const title = `${appName} — Privacy Policy`;
-  const description = `How ${appName} collects, uses, and protects your data, including habit check-ins, payment metadata, and your marketing preferences.`;
+  const title = stakes ? `${appName} — Privacy Policy` : `${appName}: Privacy Policy`;
+  const description = stakes
+    ? `How ${appName} collects, uses, and protects your data, including habit check-ins, payment metadata, and your marketing preferences.`
+    : `How ${appName} collects, uses, and protects your data, including habit check-ins, proof, subscription payments, and your marketing preferences.`;
   const supportEmail = client.support.email;
 
   return (
@@ -42,8 +50,9 @@ export default function PrivacyPolicy() {
                 account (when available).
               </p>
               <p>
-                Transactional or service emails related to your account, stakes, penalties, or donations may be sent
-                regardless of marketing preferences.
+                {stakes
+                  ? 'Transactional or service emails related to your account, stakes, penalties, or donations may be sent regardless of marketing preferences.'
+                  : 'Transactional or service emails related to your account, habits, or subscription may be sent regardless of marketing preferences.'}
               </p>
             </CardContent>
           </Card>
@@ -52,8 +61,17 @@ export default function PrivacyPolicy() {
             <CardHeader>
               <CardTitle>Overview</CardTitle>
               <CardDescription>
-                {appName} helps you build habits by letting you stake funds that are donated to charity when you miss a
-                daily check-in. This policy explains what we collect and why.
+                {stakes ? (
+                  <>
+                    {appName} helps you build habits by letting you stake funds that are donated to charity when you
+                    miss a daily check-in. This policy explains what we collect and why.
+                  </>
+                ) : (
+                  <>
+                    {appName} helps you build habits with daily check-ins, proof, streaks, and friends who see your
+                    progress. This policy explains what we collect and why.
+                  </>
+                )}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 text-slate-700 dark:text-slate-300">
@@ -75,14 +93,30 @@ export default function PrivacyPolicy() {
                   Account and Profile: email, display name, and authentication identifiers provided by you or your auth
                   provider.
                 </li>
-                <li>
-                  Habit Data: habit names, daily check-in status (did/did not), timestamps, stakes and penalty rules,
-                  and notification preferences.
-                </li>
-                <li>
-                  Payment and Transaction Metadata: payment method tokens from our payment processor, amounts, currency,
-                  status, and charity disbursement records. We do not store full payment card details on our servers.
-                </li>
+                {stakes ? (
+                  <li>
+                    Habit Data: habit names, daily check-in status (did/did not), timestamps, stakes and penalty rules,
+                    and notification preferences.
+                  </li>
+                ) : (
+                  <li>
+                    Habit Data: habit names, daily check-in status (did/did not), timestamps, proof you attach to a
+                    check-in, and notification preferences.
+                  </li>
+                )}
+                {stakes ? (
+                  <li>
+                    Payment and Transaction Metadata: payment method tokens from our payment processor, amounts,
+                    currency, status, and charity disbursement records. We do not store full payment card details on our
+                    servers.
+                  </li>
+                ) : (
+                  <li>
+                    Payment and Transaction Metadata: payment method tokens from our payment processor, amounts,
+                    currency, and status of subscription payments. We do not store full payment card details on our
+                    servers.
+                  </li>
+                )}
                 <li>
                   Device/Usage Data: IP address, browser/device type, pages viewed, and interactions, which we use for
                   security, performance, and analytics.
@@ -99,7 +133,11 @@ export default function PrivacyPolicy() {
             <CardContent className="space-y-3 text-slate-700 dark:text-slate-300">
               <ul className="list-disc pl-6 space-y-2">
                 <li>Provide and improve the Service, including habit creation, daily check-ins, and reminders.</li>
-                <li>Process stakes, penalties, and donations to charities, and manage subscription features.</li>
+                <li>
+                  {stakes
+                    ? 'Process stakes, penalties, and donations to charities, and manage subscription features.'
+                    : 'Process subscription payments and manage subscription features.'}
+                </li>
                 <li>Prevent fraud, secure the Service, and comply with legal obligations.</li>
                 <li>Analyze usage to improve reliability, performance, and user experience.</li>
                 <li>Send transactional emails about your account and habits.</li>
@@ -132,9 +170,11 @@ export default function PrivacyPolicy() {
             <CardContent className="space-y-3 text-slate-700 dark:text-slate-300">
               <p>
                 We share information with service providers who process data on our behalf (e.g., hosting, analytics,
-                email delivery, and payment processing). We may share donation details with charities and transaction
-                facilitators to complete disbursements. We may disclose information to comply with law, enforce our
-                Terms, or protect rights, property, or safety.
+                email delivery, and payment processing).
+                {stakes &&
+                  ' We may share donation details with charities and transaction facilitators to complete disbursements.'}{' '}
+                We may disclose information to comply with law, enforce our Terms, or protect rights, property, or
+                safety.
               </p>
               <p>
                 Data may be transferred to and processed in regions outside your country. Where required, we implement
@@ -150,8 +190,10 @@ export default function PrivacyPolicy() {
             <CardContent className="space-y-3 text-slate-700 dark:text-slate-300">
               <p>
                 We retain information for as long as necessary to provide the Service, comply with legal obligations,
-                resolve disputes, and enforce agreements. Donation and transaction records may be retained as required
-                by tax or charity laws.
+                resolve disputes, and enforce agreements.{' '}
+                {stakes
+                  ? 'Donation and transaction records may be retained as required by tax or charity laws.'
+                  : 'Transaction records may be retained as required by tax laws.'}
               </p>
             </CardContent>
           </Card>
@@ -335,3 +377,8 @@ export default function PrivacyPolicy() {
     </>
   );
 }
+
+export const getServerSideProps = withServerSideAtomi(
+  { ...buildTime, guard: 'public' },
+  async (): Promise<GetServerSidePropsResult<Record<string, never>>> => ({ props: {} }),
+);
