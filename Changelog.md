@@ -1,3 +1,16 @@
+## [1.54.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.53.0...v1.54.0) (2026-12-30)
+
+
+### ✨ Features ✨
+
+* hide money stakes and charities while zinc has stakes off ([ae9bf8a](https://github.com/AtomiCloud/alcohol.argon/commit/ae9bf8a7af3df6a8ef4e942aba72470f572bc08a))
+* hide money stakes and charities while zinc has stakes off ([#135](https://github.com/AtomiCloud/alcohol.argon/issues/135)) ([091178f](https://github.com/AtomiCloud/alcohol.argon/commit/091178f1cbaa540177ae2e29090e29682f6649ca)), closes [#173](https://github.com/AtomiCloud/alcohol.argon/issues/173)
+
+
+### 🐛 Bug Fixes 🐛
+
+* habit tag page drops the charity line while stakes are off ([e85bf55](https://github.com/AtomiCloud/alcohol.argon/commit/e85bf55d8087e945cdc9309715a967ab7bc9dc79))
+
 ## [1.53.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.52.0...v1.53.0) (2026-12-30)
 
 
