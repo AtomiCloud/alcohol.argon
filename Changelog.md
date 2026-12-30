@@ -1,3 +1,11 @@
+## [1.54.1](https://github.com/AtomiCloud/alcohol.argon/compare/v1.54.0...v1.54.1) (2026-12-30)
+
+
+### 🐛 Bug Fixes 🐛
+
+* hide stakes, penalties and donations in legal pages when stakes are off ([15e41e4](https://github.com/AtomiCloud/alcohol.argon/commit/15e41e4a7a910349330d61ebadf87713a6a9127e))
+* legal pages follow the stakes switch ([#136](https://github.com/AtomiCloud/alcohol.argon/issues/136)) ([4df872d](https://github.com/AtomiCloud/alcohol.argon/commit/4df872d6a7365c6e5eeb80193d46848c694f71da))
+
 ## [1.54.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.53.0...v1.54.0) (2026-12-30)
 
 
