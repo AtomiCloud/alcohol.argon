@@ -10,6 +10,7 @@ import { useClientConfig } from '@/adapters/external/Provider';
 import PlausibleProvider from 'next-plausible';
 import { AtomiProvider } from '@/adapters/atomi/Provider';
 import { generatedSeoConfig } from '@/lib/seo/generated-config';
+import { StakesProvider } from '@/lib/features';
 
 function DefaultEmptyComponent({ desc }: { desc?: string }) {
   return (
@@ -65,7 +66,9 @@ export default function App(appProps: AppProps) {
     <>
       <DefaultSeo {...generatedSeoConfig} />
       <AtomiProvider publicConfig={appProps.pageProps._publicConfig}>
-        <AppContent {...appProps} />
+        <StakesProvider value={appProps.pageProps._stakesOn === true}>
+          <AppContent {...appProps} />
+        </StakesProvider>
       </AtomiProvider>
     </>
   );

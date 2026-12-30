@@ -1,6 +1,9 @@
 import Image from 'next/image';
+import { useStakesOn } from '@/lib/features';
 
+// Only about money stakes: hidden while they are switched off.
 export default function WhyStakesSupport() {
+  if (!useStakesOn()) return null;
   return (
     <section className="relative overflow-hidden py-16 sm:py-20" data-reveal>
       <div className="container mx-auto px-6 sm:px-8 max-w-5xl">

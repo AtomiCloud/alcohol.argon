@@ -13,9 +13,11 @@ import ScrollReveal from '@/lib/animations/ScrollReveal';
 import FAQ from '@/components/landing/FAQ';
 import { usePlausible } from '@/lib/tracker/usePlausible';
 import { TrackingEvents } from '@/lib/events';
+import { useStakesOn } from '@/lib/features';
 
 export default function HomePage() {
   const track = usePlausible();
+  const stakes = useStakesOn();
 
   const handleReferencesClick = () => {
     track(TrackingEvents.Landing.ReferencesLink.Clicked);
@@ -27,7 +29,11 @@ export default function HomePage() {
         <title>LazyTax — Build habits that stick</title>
         <meta
           name="description"
-          content="Build habits with real accountability. Stake money, keep your streak, and if you miss, help a cause you choose."
+          content={
+            stakes
+              ? 'Build habits with real accountability. Stake money, keep your streak, and if you miss, help a cause you choose.'
+              : 'Build habits with real accountability. Check in daily, keep your streak, and let friends keep you honest.'
+          }
         />
       </Head>
       <ScrollReveal />

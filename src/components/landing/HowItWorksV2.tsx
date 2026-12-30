@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { X, Check } from 'lucide-react';
+import { useStakesOn } from '@/lib/features';
 
 const steps = [
   {
@@ -35,7 +36,11 @@ const steps = [
   },
 ];
 
+// Step 3 while money stakes are switched off.
+const friendsTitle = 'Friends keep you accountable';
+
 export default function HowItWorksV2() {
+  const stakes = useStakesOn();
   return (
     <section id="how-it-works" className="relative overflow-hidden py-16 sm:py-20" data-reveal>
       <div
@@ -61,7 +66,9 @@ export default function HowItWorksV2() {
                     <span className="inline-flex w-8 aspect-square items-center justify-center rounded-full bg-orange-500 text-white text-sm font-semibold leading-none shrink-0">
                       {idx + 1}
                     </span>
-                    <h3 className="text-xl md:text-2xl font-semibold text-slate-900 dark:text-white">{s.title}</h3>
+                    <h3 className="text-xl md:text-2xl font-semibold text-slate-900 dark:text-white">
+                      {idx === 2 && !stakes ? friendsTitle : s.title}
+                    </h3>
                   </div>
                   <div className="mt-3 text-slate-700 dark:text-slate-300 text-base sm:text-lg">
                     {idx === 0 && (
@@ -112,7 +119,20 @@ export default function HowItWorksV2() {
                         </p>
                       </>
                     )}
-                    {idx === 2 && (
+                    {idx === 2 && !stakes && (
+                      <>
+                        <p className="my-2">
+                          Pick <strong>friends</strong> to keep you honest.
+                        </p>
+                        <p className="my-2">
+                          Miss a day without a freeze or skip? They{' '}
+                          <span className="underline decoration-emerald-400/50 underline-offset-4">get a heads up</span>
+                          .
+                        </p>
+                        <p className="my-2">Real accountability, without the pressure.</p>
+                      </>
+                    )}
+                    {idx === 2 && stakes && (
                       <>
                         <p className="my-2">
                           Stake <strong>small amounts</strong> you choose (start with USD 1–2).
@@ -155,14 +175,16 @@ export default function HowItWorksV2() {
                           </span>
                           <p className="mt-1 text-sm">Free month on us.</p>
                         </div>
-                        <div className="my-3">
-                          <span className="px-2 py-0.5 rounded bg-violet-500/15 text-violet-700 dark:text-violet-300 text-xs font-semibold">
-                            Your first 100-day streak
-                          </span>
-                          <p className="mt-1 text-sm">
-                            We donate USD $5 to charity in your honor (Pro) or USD $7 (Ultimate).
-                          </p>
-                        </div>
+                        {stakes && (
+                          <div className="my-3">
+                            <span className="px-2 py-0.5 rounded bg-violet-500/15 text-violet-700 dark:text-violet-300 text-xs font-semibold">
+                              Your first 100-day streak
+                            </span>
+                            <p className="mt-1 text-sm">
+                              We donate USD $5 to charity in your honor (Pro) or USD $7 (Ultimate).
+                            </p>
+                          </div>
+                        )}
                         <div className="my-3">
                           <span className="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
                             Your first 200 & 500-day streaks
@@ -172,7 +194,7 @@ export default function HowItWorksV2() {
                         <p className="my-2">
                           When you succeed, we{' '}
                           <span className="underline decoration-pink-400/50 underline-offset-4">
-                            invest in the causes you care about
+                            {stakes ? 'invest in the causes you care about' : 'celebrate with you'}
                           </span>
                           .
                         </p>
@@ -183,7 +205,12 @@ export default function HowItWorksV2() {
               </div>
               <div className={idx % 2 === 1 ? 'md:order-1' : ''}>
                 <div className="relative mx-auto aspect-[16/10] w-full max-w-[520px]">
-                  <Image src={s.img} alt={s.title} fill className="object-contain" />
+                  <Image
+                    src={s.img}
+                    alt={idx === 2 && !stakes ? friendsTitle : s.title}
+                    fill
+                    className="object-contain"
+                  />
                 </div>
               </div>
             </div>

@@ -1,9 +1,12 @@
 import Head from 'next/head';
 import Link from 'next/link';
 import Script from 'next/script';
-import type { GetServerSideProps } from 'next';
+import type { GetServerSidePropsResult } from 'next';
 import { Badge } from '@/components/ui/badge';
-import { blogPosts, getBlogPost, type BlogPost } from '@/lib/blog/posts';
+import { getBlogPost, visiblePosts, type BlogPost } from '@/lib/blog/posts';
+import { withServerSideAtomi } from '@/adapters/atomi/next';
+import { buildTime } from '@/adapters/external/core';
+import { useStakesOn } from '@/lib/features';
 
 interface BlogPostPageProps {
   post: BlogPost;
@@ -11,6 +14,7 @@ interface BlogPostPageProps {
 }
 
 export default function BlogPostPage({ post, relatedPosts }: BlogPostPageProps) {
+  const stakes = useStakesOn();
   const publishedDate = new Date(post.publishedAt).toLocaleDateString(undefined, {
     year: 'numeric',
     month: 'long',
@@ -105,8 +109,9 @@ export default function BlogPostPage({ post, relatedPosts }: BlogPostPageProps) 
             <section className="rounded-xl bg-gradient-to-r from-orange-500/10 via-fuchsia-500/10 to-violet-500/10 dark:from-orange-500/20 dark:via-fuchsia-500/20 dark:to-violet-500/20 border border-orange-100/60 dark:border-orange-500/30 p-6">
               <h2 className="text-xl font-semibold text-slate-900 dark:text-white mb-2">Put it into practice</h2>
               <p className="text-sm sm:text-base text-slate-700 dark:text-slate-200 mb-4">
-                LazyTax helps you design the accountability system you just read about. Set a stake, invite a partner,
-                and get the reminders you need to keep your new habit alive.
+                LazyTax helps you design the accountability system you just read about.{' '}
+                {stakes ? 'Set a stake, invite a partner,' : 'Invite friends to keep you honest,'} and get the reminders
+                you need to keep your new habit alive.
               </p>
               <Link
                 href="/"
@@ -145,15 +150,22 @@ export default function BlogPostPage({ post, relatedPosts }: BlogPostPageProps) 
   );
 }
 
-export const getServerSideProps: GetServerSideProps<BlogPostPageProps> = async context => {
-  const slugParam = context.params?.slug;
-  const slug = typeof slugParam === 'string' ? slugParam : Array.isArray(slugParam) ? slugParam[0] : undefined;
+// A post about money stakes is not found while they are switched off.
+export const getServerSideProps = withServerSideAtomi(
+  { ...buildTime, guard: 'public' },
+  async (context, { stakesOn }): Promise<GetServerSidePropsResult<BlogPostPageProps>> => {
+    const slugParam = context.params?.slug;
+    const slug = typeof slugParam === 'string' ? slugParam : Array.isArray(slugParam) ? slugParam[0] : undefined;
 
-  if (!slug) return { notFound: true };
+    if (!slug) return { notFound: true };
 
-  const post = getBlogPost(slug);
-  if (!post) return { notFound: true };
+    const stakes = await stakesOn();
+    const post = getBlogPost(slug);
+    if (!post || (post.stakes && !stakes)) return { notFound: true };
 
-  const relatedPosts = blogPosts.filter(other => other.slug !== post.slug).slice(0, 2);
-  return { props: { post, relatedPosts } };
-};
+    const relatedPosts = visiblePosts(stakes)
+      .filter(other => other.slug !== post.slug)
+      .slice(0, 2);
+    return { props: { post, relatedPosts } };
+  },
+);

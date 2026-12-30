@@ -1,5 +1,6 @@
 import { X, Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useStakesOn } from '@/lib/features';
 
 interface DifferentiationProps {
   tone?: 'brand' | 'soft';
@@ -7,6 +8,7 @@ interface DifferentiationProps {
 
 export default function Differentiation({ tone = 'brand' }: DifferentiationProps) {
   const isSoft = tone === 'soft';
+  const stakes = useStakesOn();
 
   const sectionClasses = cn(
     'relative overflow-hidden py-16 sm:py-20',
@@ -85,12 +87,20 @@ export default function Differentiation({ tone = 'brand' }: DifferentiationProps
           <div className={negativeCardClasses}>
             <div className="flex items-start gap-2">
               <X className={negativeIconClasses} />
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Stake‑based apps</h3>
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
+                {stakes ? 'Stake‑based apps' : 'Solo trackers'}
+              </h3>
             </div>
-            <p className={negativeBodyClasses}>
-              <strong>Buggy, punitive, and pricey</strong> ($20–99/mo). Photo verification adds friction; incentives
-              misaligned.
-            </p>
+            {stakes ? (
+              <p className={negativeBodyClasses}>
+                <strong>Buggy, punitive, and pricey</strong> ($20–99/mo). Photo verification adds friction; incentives
+                misaligned.
+              </p>
+            ) : (
+              <p className={negativeBodyClasses}>
+                <strong>Nobody notices when you slip.</strong> Without friends or proof, it is easy to quietly stop.
+              </p>
+            )}
           </div>
           <div className={negativeCardClasses}>
             <div className="flex items-start gap-2">
@@ -109,7 +119,7 @@ export default function Differentiation({ tone = 'brand' }: DifferentiationProps
               <h3 className="text-xl font-semibold text-slate-900 dark:text-white">Our approach</h3>
               <p className={positiveBodyClasses}>
                 <span className={chipClasses}>Low friction</span> +{' '}
-                <span className={chipClasses}>optional real stakes</span> +{' '}
+                <span className={chipClasses}>{stakes ? 'optional real stakes' : 'friend accountability'}</span> +{' '}
                 <span className={chipClasses}>earned flexibility</span> +{' '}
                 <span className={chipClasses}>milestone rewards</span> +{' '}
                 <span className={chipClasses}>monthly rhythm</span> = lasting change.
@@ -123,7 +133,11 @@ export default function Differentiation({ tone = 'brand' }: DifferentiationProps
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="mt-0.5 h-4 w-4 text-emerald-500 dark:text-emerald-300" />
-                  <span>Milestone rewards and transparent donations that celebrate the streaks you earn.</span>
+                  <span>
+                    {stakes
+                      ? 'Milestone rewards and transparent donations that celebrate the streaks you earn.'
+                      : 'Milestone rewards that celebrate the streaks you earn.'}
+                  </span>
                 </li>
                 <li className="flex items-start gap-2">
                   <Check className="mt-0.5 h-4 w-4 text-emerald-500 dark:text-emerald-300" />

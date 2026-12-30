@@ -3,13 +3,16 @@ import Link from 'next/link';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { blogPosts } from '@/lib/blog/posts';
-
-const sortedPosts = [...blogPosts].sort(
-  (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
-);
+import type { GetServerSidePropsResult } from 'next';
+import { visiblePosts } from '@/lib/blog/posts';
+import { withServerSideAtomi } from '@/adapters/atomi/next';
+import { buildTime } from '@/adapters/external/core';
+import { useStakesOn } from '@/lib/features';
 
 export default function BlogIndexPage() {
+  const sortedPosts = visiblePosts(useStakesOn()).sort(
+    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime(),
+  );
   return (
     <>
       <Head>
@@ -100,3 +103,9 @@ export default function BlogIndexPage() {
     </>
   );
 }
+
+// Server rendered so the page knows whether money stakes are on (_stakesOn).
+export const getServerSideProps = withServerSideAtomi(
+  { ...buildTime, guard: 'public' },
+  async (): Promise<GetServerSidePropsResult<Record<string, never>>> => ({ props: {} }),
+);

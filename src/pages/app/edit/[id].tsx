@@ -31,6 +31,7 @@ import { useClaims } from '@/lib/auth/providers';
 import { useStakeFlow } from '@/lib/payment/use-stake-flow';
 import { useContent } from '@/lib/content/providers';
 import { useFreeLoader } from '@/lib/content/providers/useFreeLoader';
+import { useStakesOn } from '@/lib/features';
 
 type EditHabitPageData = {
   habit: HabitVersionRes;
@@ -100,6 +101,7 @@ export default function EditHabitPage({ initial }: EditHabitPageProps) {
   };
 
   const [submitted, setSubmitted] = useState(false);
+  const stakes = useStakesOn();
   const [busyUpdate, setBusyUpdate] = useState(false);
 
   // Get habitId from router
@@ -164,8 +166,10 @@ export default function EditHabitPage({ initial }: EditHabitPageProps) {
       daysOfWeek: draft.daysOfWeek.length ? draft.daysOfWeek : [],
       habitTime: toHMOrNull(draft.habitTime),
       notificationTime: toHMOrNull(draft.notificationTime),
-      stake: hasStake ? `${draft.amount}` : '0',
-      charityId: draft.charityId,
+      // While money stakes are switched off, leave them out: zinc keeps the habit's stored stake and
+      // charity, ready for when stakes are switched on again.
+      stake: stakes ? (hasStake ? `${draft.amount}` : '0') : null,
+      charityId: stakes ? draft.charityId : null,
       enabled: draft.enabled,
       timezone: data.habit.timezone || null,
     };
@@ -200,7 +204,9 @@ export default function EditHabitPage({ initial }: EditHabitPageProps) {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-semibold">Edit Habit</h1>
-            <p className="text-slate-600 dark:text-slate-400 text-sm">Update your habit and optional stake.</p>
+            <p className="text-slate-600 dark:text-slate-400 text-sm">
+              {stakes ? 'Update your habit and optional stake.' : 'Update your habit.'}
+            </p>
           </div>
           <Button variant="outline" asChild>
             <Link href="/app">
@@ -212,7 +218,9 @@ export default function EditHabitPage({ initial }: EditHabitPageProps) {
         <Card className="border-2 border-blue-200/60 dark:border-blue-300/20">
           <CardHeader className="pb-3">
             <CardTitle className="text-lg">Edit your habit ✏️</CardTitle>
-            <CardDescription className="text-xs">Update what you'll do and your stake</CardDescription>
+            <CardDescription className="text-xs">
+              {stakes ? "Update what you'll do and your stake" : "Update what you'll do and when"}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <HabitEditorCard
@@ -248,7 +256,7 @@ export default function EditHabitPage({ initial }: EditHabitPageProps) {
       </div>
 
       <StakeSheet
-        open={stakeModalOpen}
+        open={stakes && stakeModalOpen}
         amountCents={stakeBuffer}
         onAppend={keypadAppend}
         onQuick={setQuickAmount}
@@ -258,7 +266,7 @@ export default function EditHabitPage({ initial }: EditHabitPageProps) {
       />
 
       <ConsentConfirmModal
-        open={showConsentConfirm}
+        open={stakes && showConsentConfirm}
         onCancel={cancelConsent}
         onConfirm={startConsentFlow}
         loading={checking}

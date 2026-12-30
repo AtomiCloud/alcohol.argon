@@ -28,6 +28,7 @@ import { useClaims } from '@/lib/auth/providers';
 import { useStakeFlow } from '@/lib/payment/use-stake-flow';
 import { usePlausible } from '@/lib/tracker/usePlausible';
 import { TrackingEvents } from '@/lib/events';
+import { useStakesOn } from '@/lib/features';
 
 type NewHabitPageData = {
   charity: CharityPrincipalRes;
@@ -100,6 +101,7 @@ export default function NewHabitPage({ initial }: NewHabitPageProps) {
   };
 
   const [submitted, setSubmitted] = useState(false);
+  const stakes = useStakesOn();
   const [busyCreate, setBusyCreate] = useState(false);
 
   // Stake flow hook (handles payment consent)
@@ -164,8 +166,9 @@ export default function NewHabitPage({ initial }: NewHabitPageProps) {
       daysOfWeek: draft.daysOfWeek.length ? draft.daysOfWeek : [],
       habitTime: toHMOrNull(draft.habitTime),
       notificationTime: toHMOrNull(draft.notificationTime),
-      stake: hasStake ? `${draft.amount}` : '0',
-      charityId: draft.charityId,
+      // While money stakes are switched off, zinc refuses a new habit with a stake or charity.
+      stake: stakes && hasStake ? `${draft.amount}` : '0',
+      charityId: stakes ? draft.charityId : null,
       timezone: state.tz,
     };
     const res = await api.alcohol.zinc.api.vHabitCreate({ version: '1.0', userId }, payload);
@@ -210,7 +213,9 @@ export default function NewHabitPage({ initial }: NewHabitPageProps) {
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-xl font-semibold">New Habit</h1>
-            <p className="text-slate-600 dark:text-slate-400 text-sm">Define your habit and optional stake.</p>
+            <p className="text-slate-600 dark:text-slate-400 text-sm">
+              {stakes ? 'Define your habit and optional stake.' : 'Define your habit.'}
+            </p>
           </div>
           <Button variant="outline" asChild>
             <Link href="/app">
@@ -222,7 +227,9 @@ export default function NewHabitPage({ initial }: NewHabitPageProps) {
         <Card className="border-2 border-amber-200/60 dark:border-amber-300/20">
           <CardHeader className="pb-3">
             <CardTitle className="text-lg">Create a new habit ✨</CardTitle>
-            <CardDescription className="text-xs">Set what you’ll do and your stake</CardDescription>
+            <CardDescription className="text-xs">
+              {stakes ? 'Set what you’ll do and your stake' : 'Set what you’ll do and when'}
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <HabitEditorCard
@@ -261,7 +268,7 @@ export default function NewHabitPage({ initial }: NewHabitPageProps) {
       </div>
 
       <StakeSheet
-        open={stakeModalOpen}
+        open={stakes && stakeModalOpen}
         amountCents={stakeBuffer}
         onAppend={keypadAppend}
         onQuick={setQuickAmount}
@@ -271,7 +278,7 @@ export default function NewHabitPage({ initial }: NewHabitPageProps) {
       />
 
       <ConsentConfirmModal
-        open={showConsentConfirm}
+        open={stakes && showConsentConfirm}
         onCancel={cancelConsent}
         onConfirm={startConsentFlow}
         loading={checking}

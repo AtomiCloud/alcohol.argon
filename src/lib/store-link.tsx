@@ -1,4 +1,5 @@
 import type { MouseEvent, ReactNode } from 'react';
+import { fetchFeatures } from '@/lib/features';
 
 export type Platform = 'ios' | 'android' | 'other';
 
@@ -24,19 +25,11 @@ export function storeUrl(platform: Platform, neon: { bundleId: string; appleId: 
 }
 
 /**
- * Whether this landscape's zinc has friend quests on (anonymous GET /api/v1.0/Feature). The app
- * reads the install referrer and the clipboard only while they are, so anything else (a zinc
- * without the endpoint, an error, a slow answer) counts as off.
+ * Whether this landscape's zinc has friend quests on. The app reads the install referrer and the
+ * clipboard only while they are, so a failed read counts as off.
  */
 export async function fetchQuestsOn(zincUrl: string, fetchFn: typeof fetch = fetch): Promise<boolean> {
-  try {
-    const res = await fetchFn(`${zincUrl}/api/v1.0/Feature`, { signal: AbortSignal.timeout(2500) });
-    if (!res.ok) return false;
-    const body = (await res.json()) as { quests?: unknown };
-    return body.quests === true;
-  } catch {
-    return false;
-  }
+  return (await fetchFeatures(zincUrl, fetchFn)).quests;
 }
 
 /** The invite link a new install should open, or null while the app doesn't read it ([questsOn] false). */

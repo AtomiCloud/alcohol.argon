@@ -5,6 +5,7 @@ import { Heart, X, ChevronDown, ChevronRight } from 'lucide-react';
 import CharitySelector from '@/components/app/CharitySelector';
 import { WEEKDAYS } from '@/models/habit';
 import type { CharityPrincipalRes } from '@/clients/alcohol/zinc/api';
+import { useStakesOn } from '@/lib/features';
 
 type HabitDraftLike = {
   task: string;
@@ -37,6 +38,8 @@ export default function HabitEditorCard({
   onClearStake,
 }: HabitEditorCardProps) {
   const [advancedOpen, setAdvancedOpen] = useState(false);
+  // While money stakes are switched off, the stake and charity are neither shown nor changed.
+  const stakes = useStakesOn();
 
   const toggleWeekday = (key: string) => {
     const cur = draft.daysOfWeek || [];
@@ -65,33 +68,41 @@ export default function HabitEditorCard({
         </div>
 
         {/* Stake */}
-        <div className="flex flex-col items-start text-left">
-          <div className="text-sm text-slate-700 dark:text-slate-200 mb-1">Stake (optional)</div>
-          {!draft.amount || Number(draft.amount) === 0 ? (
-            <Button
-              size="lg"
-              onClick={onOpenStake}
-              className="w-full h-14 text-base bg-gradient-to-r from-emerald-500 to-teal-600 text-white hover:from-emerald-600 hover:to-teal-700 px-8"
-            >
-              <Heart className="size-5" /> Set amount
-            </Button>
-          ) : (
-            <div className="flex flex-row items-center justify-start gap-2 w-full">
-              <div className="flex-1 h-14 flex items-center rounded-md border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 px-3">
-                <Heart className="h-4 w-4 mr-2" />
-                <span className="tabular-nums text-base">{draft.amount}</span>
-                <span className="ml-2 text-xs opacity-80">USD</span>
+        {stakes && (
+          <div className="flex flex-col items-start text-left">
+            <div className="text-sm text-slate-700 dark:text-slate-200 mb-1">Stake (optional)</div>
+            {!draft.amount || Number(draft.amount) === 0 ? (
+              <Button
+                size="lg"
+                onClick={onOpenStake}
+                className="w-full h-14 text-base bg-gradient-to-r from-emerald-500 to-teal-600 text-white hover:from-emerald-600 hover:to-teal-700 px-8"
+              >
+                <Heart className="size-5" /> Set amount
+              </Button>
+            ) : (
+              <div className="flex flex-row items-center justify-start gap-2 w-full">
+                <div className="flex-1 h-14 flex items-center rounded-md border border-emerald-200 dark:border-emerald-800 bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 px-3">
+                  <Heart className="h-4 w-4 mr-2" />
+                  <span className="tabular-nums text-base">{draft.amount}</span>
+                  <span className="ml-2 text-xs opacity-80">USD</span>
+                </div>
+                <Button variant="outline" size="sm" onClick={onOpenStake} aria-label="Change stake" className="h-10">
+                  Edit
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={onClearStake}
+                  aria-label="Clear stake"
+                  className="h-10 w-10"
+                >
+                  <X className="size-4" />
+                </Button>
               </div>
-              <Button variant="outline" size="sm" onClick={onOpenStake} aria-label="Change stake" className="h-10">
-                Edit
-              </Button>
-              <Button variant="ghost" size="icon" onClick={onClearStake} aria-label="Clear stake" className="h-10 w-10">
-                <X className="size-4" />
-              </Button>
-            </div>
-          )}
-          {errors.amount && <p className="text-xs text-red-600 dark:text-red-400 mt-2">{errors.amount}</p>}
-        </div>
+            )}
+            {errors.amount && <p className="text-xs text-red-600 dark:text-red-400 mt-2">{errors.amount}</p>}
+          </div>
+        )}
       </div>
 
       {/* Times */}
@@ -194,7 +205,7 @@ export default function HabitEditorCard({
             {errors.daysOfWeek && <p className="text-xs text-red-600 dark:text-red-400">{errors.daysOfWeek}</p>}
           </div>
 
-          {draft.amount && Number(draft.amount) > 0 && (
+          {stakes && draft.amount && Number(draft.amount) > 0 && (
             <CharitySelector charity={charity} error={errors.charityId} returnCharityParam="charity" />
           )}
         </div>

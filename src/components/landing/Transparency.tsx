@@ -1,7 +1,10 @@
 import Image from 'next/image';
+import { useStakesOn } from '@/lib/features';
 import { Badge } from '@/components/ui/badge';
 
+// Only about money stakes: hidden while they are switched off.
 export default function Transparency() {
+  if (!useStakesOn()) return null;
   return (
     <section className="relative overflow-hidden py-16 sm:py-20" data-reveal>
       <div

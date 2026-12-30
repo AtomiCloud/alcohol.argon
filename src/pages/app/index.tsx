@@ -29,6 +29,7 @@ import { usePlausible } from '@/lib/tracker/usePlausible';
 import { TrackingEvents } from '@/lib/events';
 import { fetchHabitPageData, type HabitPageData } from '@/lib/habit-page-data';
 import { compareHabitsBySortTime } from '@/lib/utility/habit-utils';
+import { useStakesOn } from '@/lib/features';
 
 type AppPageProps = {
   initial: ResultSerial<HabitPageData, Problem>;
@@ -117,6 +118,7 @@ function ProgressCelebration({
 
 export default function AppPage({ initial, protection }: AppPageProps) {
   const api = useSwaggerClients();
+  const stakes = useStakesOn();
   const clientConfig = useClientConfig();
   const problemReporter = useProblemReporter();
   const errorHandler = useErrorHandler();
@@ -422,12 +424,14 @@ export default function AppPage({ initial, protection }: AppPageProps) {
                           </div>
                         </div>
 
-                        <div className="flex flex-col">
-                          <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">To Donate (EOM)</p>
-                          <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
-                            ${totalDebt.toFixed(2)}
-                          </p>
-                        </div>
+                        {stakes && (
+                          <div className="flex flex-col">
+                            <p className="text-xs text-slate-500 dark:text-slate-400 mb-1">To Donate (EOM)</p>
+                            <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                              ${totalDebt.toFixed(2)}
+                            </p>
+                          </div>
+                        )}
 
                         <FreezeBalanceStat
                           key={userId}

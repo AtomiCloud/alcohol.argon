@@ -23,6 +23,7 @@ import { OnboardChecker } from '@/lib/onboard/checker';
 import { Res } from '@/lib/monads/result';
 import { projectPublicConfig } from '@/config/public';
 import { getServerEnvironment } from '@/config/server/runtime';
+import { stakesOn } from '@/lib/features';
 
 // biome-ignore lint/suspicious/noExplicitAny: Generic ApiOut must allow any type for extension
 type ApiOutput<T extends WithApiHandler<any, any>> = Parameters<Parameters<T>[1]>[2];
@@ -40,6 +41,8 @@ type AtomiOutput = {
     checker: AuthChecker;
     retriever: IAuthStateRetriever;
   };
+  /** Whether zinc has money stakes on (cached for a minute). Every page also gets it as _stakesOn. */
+  stakesOn: () => Promise<boolean>;
 };
 
 const withApiAtomi: WithApiHandler<AdaptedInput, AtomiOutput> = (
@@ -105,6 +108,7 @@ const withApiAtomi: WithApiHandler<AdaptedInput, AtomiOutput> = (
                             checker,
                             retriever,
                           },
+                          stakesOn: () => stakesOn(config.common.clients.alcohol.zinc.url),
                         });
                       },
                     )(req, res);
@@ -268,6 +272,7 @@ const withServerSideAtomi: WithServerSideHandler<AdaptedInput & { guard?: 'publi
                           checker,
                           retriever,
                         },
+                        stakesOn: () => stakesOn(config.common.clients.alcohol.zinc.url),
                       });
 
                       const result =
@@ -277,6 +282,7 @@ const withServerSideAtomi: WithServerSideHandler<AdaptedInput & { guard?: 'publi
                               props: {
                                 ...((await handled.props) as Record<string, unknown>),
                                 _publicConfig: projectPublicConfig(config.common, config.client),
+                                _stakesOn: await stakesOn(config.common.clients.alcohol.zinc.url),
                               },
                             }
                           : handled;

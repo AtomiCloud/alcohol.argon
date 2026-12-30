@@ -14,11 +14,14 @@ export interface BlogPost {
   seoKeywords: string[];
   sections: BlogPostSection[];
   conclusion: string;
+  /** Talks about money stakes, charity forfeits or charging: hidden while stakes are switched off. */
+  stakes?: boolean;
 }
 
 export const blogPosts: BlogPost[] = [
   {
     slug: 'why-cant-i-stick-to-habits',
+    stakes: true,
     title: "Why Can't I Stick to Habits? The Real Reason You Quit After Week 3 (And How to Fix It)",
     description:
       'Discover why 92% of people abandon new habits by week three and the accountability system that finally makes habits stick without relying on willpower or motivation.',
@@ -121,6 +124,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'productivity-person-just-anxious',
+    stakes: true,
     title: 'I\'ve been a "productivity person" for years. Turns out I was just anxious',
     description:
       "I chased new systems for years and blamed discipline. The fix wasn't willpower but simple habits, flexible streaks, and tiny stakes that made commitment feel real.",
@@ -201,6 +205,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'best-habit-tracking-apps-2025',
+    stakes: true,
     title: 'The 10 Best Habit Tracking Apps in 2025: Features, Pricing, and Which One Actually Works',
     description:
       'Compare the top habit tracking apps of 2025. We tested Streaks, Habitica, Loop, Way of Life, and more to find which features actually help you build lasting habits.',
@@ -304,6 +309,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'simple-habit-planning-system',
+    stakes: true,
     title: 'A Simple System to Plan, Track, and Stay Accountable',
     description:
       'Build a lightweight habit tracker that bakes in accountability with mini plans, daily receipts, and gentle stakes so you stick with routines long past week two.',
@@ -368,6 +374,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'accountability-habit-tracking',
+    stakes: true,
     title: 'Why Accountability Makes Habit Tracking Stick',
     description:
       'Discover the science behind accountability and how adding stakes keeps your habit tracking consistent over the long run.',
@@ -430,6 +437,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'design-streak-systems-real-life',
+    stakes: true,
     title: 'Designing Streak Systems That Survive Real Life',
     description:
       'Learn how to build streaks that flex with travel, illness, and unpredictable schedules without losing momentum.',
@@ -492,6 +500,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'commitment-devices-behavior-change',
+    stakes: true,
     title: 'Commitment Devices: Turning Intentions into Action',
     description:
       'Explore how commitment devices work, when to use them, and how LazyTax turns them into a daily habit advantage.',
@@ -648,6 +657,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'psychology-commitment-contracts',
+    stakes: true,
     title: 'The Psychology of Commitment Contracts: Why Stakes Work When Willpower Fails',
     description:
       'Research from behavioral economics explains why putting money on the line increases goal achievement by 2-3x. Learn the optimal stake design from Yale and Penn studies.',
@@ -742,6 +752,7 @@ export const blogPosts: BlogPost[] = [
   },
   {
     slug: 'motivation-vs-systems-research',
+    stakes: true,
     title: 'Motivation Vs. Systems: What 40 Years of Psychology Research Reveals',
     description:
       'Decades of research from Stanford, Duke, and USC shows that motivation is unreliable while environmental design and systems create lasting change. Here is the evidence.',
@@ -838,6 +849,11 @@ export const blogPosts: BlogPost[] = [
       'Forty years of psychology research converges on a single insight: motivation is unreliable, systems are everything. Design environments that make desired behaviors inevitable, build strong context cues through consistency, and add accountability mechanisms that work when motivation fails. LazyTax embodies these research-backed principles by making stakes, social accountability, and environmental prompts work together in a single system.',
   },
 ];
+
+/** The posts to show: all of them while money stakes are on, else those that don't talk about them. */
+export function visiblePosts(stakesOn: boolean): BlogPost[] {
+  return blogPosts.filter(post => stakesOn || !post.stakes);
+}
 
 export function getBlogPost(slug: string) {
   return blogPosts.find(post => post.slug === slug);

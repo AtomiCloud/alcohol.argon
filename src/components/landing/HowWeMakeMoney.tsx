@@ -1,4 +1,7 @@
+import { useStakesOn } from '@/lib/features';
+
 export default function HowWeMakeMoney() {
+  const stakes = useStakesOn();
   return (
     <section className="py-16 sm:py-20" data-reveal>
       <div className="container mx-auto px-6 sm:px-8 max-w-5xl">
@@ -16,7 +19,7 @@ export default function HowWeMakeMoney() {
           <div className="rounded-xl border border-orange-200 dark:border-orange-900/40 p-6 bg-gradient-to-tr from-orange-500/10 to-transparent shadow">
             <h3 className="text-xl font-semibold text-slate-900 dark:text-white">We Do Not Derive Revenue From:</h3>
             <ul className="mt-2 list-disc pl-5 text-slate-700 dark:text-slate-300 space-y-1">
-              <li>Missed Stakes: Entire amount (less fees) donated to charity.</li>
+              {stakes && <li>Missed Stakes: Entire amount (less fees) donated to charity.</li>}
               <li>Free Users: Always free for basic access.</li>
               <li>Data Sales: We ensure your information is never sold.</li>
             </ul>
@@ -25,8 +28,16 @@ export default function HowWeMakeMoney() {
         <div className="mt-6 rounded-xl border border-violet-200 dark:border-violet-900/40 p-6 bg-gradient-to-tr from-violet-500/10 to-transparent shadow">
           <h3 className="text-xl font-semibold text-slate-900 dark:text-white">Why It Matters:</h3>
           <ul className="mt-2 space-y-2 text-slate-700 dark:text-slate-300">
-            <li>Our approach aligns success with your achievements. Unlike others, we do not profit from losses.</li>
-            <li>We only earn when you succeed. Your success = our success.</li>
+            {stakes ? (
+              <>
+                <li>
+                  Our approach aligns success with your achievements. Unlike others, we do not profit from losses.
+                </li>
+                <li>We only earn when you succeed. Your success = our success.</li>
+              </>
+            ) : (
+              <li>We earn when LazyTax helps you keep your habits, so you stay with us. Your success = our success.</li>
+            )}
             <li>
               We occasionally incur costs for our top users, driven by our commitment to fostering lasting habits.
             </li>

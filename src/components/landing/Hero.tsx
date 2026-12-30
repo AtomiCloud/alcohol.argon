@@ -6,10 +6,12 @@ import { SignInCTA } from '@/components/ui/sign-in-cta';
 import { useClaims } from '@/lib/auth/providers';
 import { usePlausible } from '@/lib/tracker/usePlausible';
 import { TrackingEvents } from '@/lib/events';
+import { useStakesOn } from '@/lib/features';
 
 export default function Hero() {
   const [t, v] = useClaims();
   const track = usePlausible();
+  const stakes = useStakesOn();
   const isAuthed = t === 'ok' && v[0] && v[1]?.value.isAuthed;
   const ctaLabel = isAuthed ? 'Open your app' : 'Get started';
 
@@ -84,7 +86,9 @@ export default function Hero() {
               </span>
             </h1>
             <p className="mt-3 text-slate-700 dark:text-slate-300 text-sm sm:text-base md:text-lg lg:text-lg text-center md:text-left">
-              Simple daily check-ins. Optional stakes that donate to charity. Rewards when you succeed.
+              {stakes
+                ? 'Simple daily check-ins. Optional stakes that donate to charity. Rewards when you succeed.'
+                : 'Simple daily check-ins. Friends who keep you accountable. Rewards when you succeed.'}
             </p>
             <p className="mt-2 text-slate-700 dark:text-slate-300 text-sm sm:text-base md:text-lg lg:text-lg text-center md:text-left">
               Get started in under a minute.

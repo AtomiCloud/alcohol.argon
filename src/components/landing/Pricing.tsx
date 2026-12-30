@@ -8,8 +8,12 @@ import { Tooltip } from 'react-tooltip';
 import 'react-tooltip/dist/react-tooltip.css';
 import { TIER_LIMITS, type PaidTier, type Tier } from '@/lib/billing/pricing';
 import { type CatalogPlan, isV2FreezePolicy, planFreezeCopy } from '@/lib/billing/freeze-copy';
+import { useStakesOn } from '@/lib/features';
 
-const SKIP_TOOLTIP = "Voluntary skipping of a habit. Won't damage your streak or charge you. Manual use only.";
+const skipTooltip = (stakes: boolean) =>
+  stakes
+    ? "Voluntary skipping of a habit. Won't damage your streak or charge you. Manual use only."
+    : "Voluntary skipping of a habit. Won't damage your streak. Manual use only.";
 
 function LimitItem({ label, tooltip }: { label: string; tooltip: string }) {
   return (
@@ -31,16 +35,20 @@ function LimitItem({ label, tooltip }: { label: string; tooltip: string }) {
   );
 }
 
-const SkipsItem = ({ tier }: { tier: Tier }) => (
-  <LimitItem label={`${TIER_LIMITS[tier].skipsMonthly} skips a month`} tooltip={SKIP_TOOLTIP} />
-);
+function SkipsItem({ tier }: { tier: Tier }) {
+  const stakes = useStakesOn();
+  return <LimitItem label={`${TIER_LIMITS[tier].skipsMonthly} skips a month`} tooltip={skipTooltip(stakes)} />;
+}
 
-const VacationsItem = ({ tier }: { tier: PaidTier }) => (
-  <LimitItem
-    label={`${TIER_LIMITS[tier].vacationWindowsYearly} vacations a year`}
-    tooltip={`Pause your entire account when you're on holiday or business trips. No check-ins required, no streaks broken, no charges accumulated. Up to ${TIER_LIMITS[tier].vacationMaxDays} days each.`}
-  />
-);
+function VacationsItem({ tier }: { tier: PaidTier }) {
+  const stakes = useStakesOn();
+  return (
+    <LimitItem
+      label={`${TIER_LIMITS[tier].vacationWindowsYearly} vacations a year`}
+      tooltip={`Pause your entire account when you're on holiday or business trips. No check-ins required, no streaks broken${stakes ? ', no charges accumulated' : ''}. Up to ${TIER_LIMITS[tier].vacationMaxDays} days each.`}
+    />
+  );
+}
 
 function FreezeItem({ plans, tier }: { plans: CatalogPlan[] | null; tier: Tier }) {
   const copy = planFreezeCopy(plans, tier);
@@ -73,6 +81,7 @@ function FreezeRules({ plans }: { plans: CatalogPlan[] }) {
 
 export default function Pricing({ plans = null }: { plans?: CatalogPlan[] | null }) {
   const [period, setPeriod] = useState<'monthly' | 'annual'>('monthly');
+  const stakes = useStakesOn();
 
   const PRICE = {
     monthly: {
@@ -135,7 +144,7 @@ export default function Pricing({ plans = null }: { plans?: CatalogPlan[] | null
             <CardContent className="text-slate-700 dark:text-slate-300 mt-auto">
               <ul className="list-disc pl-5 space-y-1.5 text-sm">
                 <li>5 habits with streak tracking</li>
-                <li>Optional stakes (you control amount)</li>
+                <li>{stakes ? 'Optional stakes (you control amount)' : 'Friend accountability'}</li>
                 <SkipsItem tier="free" />
                 <FreezeItem plans={plans} tier="free" />
               </ul>
@@ -189,7 +198,7 @@ export default function Pricing({ plans = null }: { plans?: CatalogPlan[] | null
                 </li>
                 <li>Tuned notifications</li>
                 <li>Milestone rewards (free months)</li>
-                <li>We donate USD $5 at 100 days</li>
+                {stakes && <li>We donate USD $5 at 100 days</li>}
               </ul>
               <Button asChild className="mt-4 w-full bg-violet-600 hover:bg-violet-700 text-white">
                 <Link href="/billing/checkout?tier=pro">Get Pro</Link>
@@ -232,17 +241,19 @@ export default function Pricing({ plans = null }: { plans?: CatalogPlan[] | null
                 <SkipsItem tier="ultimate" />
                 <VacationsItem tier="ultimate" />
                 <FreezeItem plans={plans} tier="ultimate" />
-                <li>
-                  <span className="inline-flex items-center gap-1">
-                    <span>Debt cap</span>
-                    <HelpCircle
-                      className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 cursor-help"
-                      data-tooltip-id="pricing-tooltip"
-                      data-tooltip-content="Set a maximum amount you can donate per month. This prevents overspending and gives you full control over your budget."
-                      data-tooltip-place="top"
-                    />
-                  </span>
-                </li>
+                {stakes && (
+                  <li>
+                    <span className="inline-flex items-center gap-1">
+                      <span>Debt cap</span>
+                      <HelpCircle
+                        className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 cursor-help"
+                        data-tooltip-id="pricing-tooltip"
+                        data-tooltip-content="Set a maximum amount you can donate per month. This prevents overspending and gives you full control over your budget."
+                        data-tooltip-place="top"
+                      />
+                    </span>
+                  </li>
+                )}
                 <li>
                   <span className="inline-flex items-center gap-1">
                     <span>Future device sync</span>
@@ -254,7 +265,7 @@ export default function Pricing({ plans = null }: { plans?: CatalogPlan[] | null
                     />
                   </span>
                 </li>
-                <li>We donate USD $15 at 100 days</li>
+                {stakes && <li>We donate USD $15 at 100 days</li>}
                 <li>Priority support</li>
               </ul>
               <Button asChild className="mt-4 w-full bg-amber-600 hover:bg-amber-700 text-white">
