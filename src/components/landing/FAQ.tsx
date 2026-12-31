@@ -1,3 +1,5 @@
+import { ChevronDown } from 'lucide-react';
+import { Card } from '@/components/skin/art';
 import { useStakesOn } from '@/lib/features';
 
 // stakes: only while money stakes are on. offOnly: only while they are off.
@@ -35,11 +37,11 @@ export default function FAQ() {
     {
       q: 'What about the donation at 100 days?',
       stakes: true,
-      a: 'That comes directly from our company revenue as a celebration of your success. We donate USD $5 (Pro) or USD $7 (Ultimate) in your honor to your chosen charity when your first habit reaches a 100-day streak (paying subscribers only). This milestone reward is only awarded once—when your first habit completes the streak. Subsequent habits reaching 100 days will not trigger additional donations. Same transparency: included in our monthly donation livestream.',
+      a: 'That comes directly from our company revenue as a celebration of your success. We donate USD $5 (Pro) or USD $7 (Ultimate) in your honor to your chosen charity when your first habit reaches a 100-day streak (paying subscribers only). This milestone reward is only awarded once, when your first habit completes the streak. Subsequent habits reaching 100 days will not trigger additional donations. Same transparency: included in our monthly donation livestream.',
     },
     {
       q: 'What if I miss because of travel, sickness, or emergencies?',
-      a: "Paid plans include automatic freeze protection; see current plan details on the pricing page. Every plan has monthly skips, and paid plans add vacations. We're not trying to catch you—we're trying to help you succeed.",
+      a: "Paid plans include automatic freeze protection; see current plan details on the pricing page. Every plan has monthly skips, and paid plans add vacations. We're not trying to catch you. We're trying to help you succeed.",
     },
     {
       q: 'Do my friends see when I miss?',
@@ -48,7 +50,7 @@ export default function FAQ() {
     {
       q: 'How is this different from StickK or Forfeit?',
       stakes: true,
-      a: 'Lower price (USD $5 vs USD $20-99), no verification friction, earned flexibility, milestone rewards, balanced positive reinforcement—and complete transparency on where every dollar goes.',
+      a: 'Lower price (USD $5 vs USD $20-99), no verification friction, earned flexibility, milestone rewards, balanced positive reinforcement, and complete transparency on where every dollar goes.',
     },
     {
       q: "Can I change my charity after I've started?",
@@ -58,7 +60,7 @@ export default function FAQ() {
     {
       q: 'What happens if my payment fails at the end of the month?',
       stakes: true,
-      a: "We'll only donate what we successfully collect. We won't pursue collections or charge late fees—this is about accountability, not debt collection. If your payment method fails, your debt simply doesn't get donated that month.",
+      a: "We'll only donate what we successfully collect. We won't pursue collections or charge late fees: this is about accountability, not debt collection. If your payment method fails, your debt simply doesn't get donated that month.",
     },
     {
       q: 'Where does the money go?',
@@ -74,54 +76,24 @@ export default function FAQ() {
   const items = all.filter(it => (stakes ? !it.offOnly : !it.stakes));
 
   return (
-    <section id="faq" className="py-12 sm:py-16 bg-slate-50/40 dark:bg-slate-950/40" data-reveal>
-      <div className="container mx-auto px-6 sm:px-8 max-w-5xl">
-        <details className="group rounded-xl border border-slate-200/70 dark:border-slate-800/70 bg-white/80 dark:bg-slate-900/70 backdrop-blur-sm shadow-sm">
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left font-semibold text-slate-800 dark:text-slate-100">
-            <span>Explore Our FAQs</span>
-            <svg
-              className="h-5 w-5 text-slate-500 transition-transform duration-300 group-open:rotate-180"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              aria-hidden
-            >
-              <path
-                fillRule="evenodd"
-                d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.08z"
-                clipRule="evenodd"
-              />
-            </svg>
-          </summary>
-          <div className="divide-y divide-slate-200 dark:divide-slate-800">
-            {items.map(it => (
-              <details key={it.q} className="group px-5 py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-slate-900 dark:text-white">
-                  <span className="inline-flex items-center gap-2">
-                    <span className="h-2 w-2 rounded-full bg-orange-500" aria-hidden /> {it.q}
-                  </span>
-                  <svg
-                    className="h-4 w-4 text-slate-500 transition-transform duration-300 group-open:rotate-180"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                    aria-hidden
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M5.23 7.21a.75.75 0 011.06.02L10 10.94l3.71-3.71a.75.75 0 111.06 1.06l-4.24 4.24a.75.75 0 01-1.06 0L5.21 8.29a.75.75 0 01.02-1.08z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                </summary>
-                <div className="grid grid-rows-[0fr] group-open:grid-rows-[1fr] transition-all duration-300">
-                  <div className="overflow-hidden">
-                    <p className="mt-2 text-slate-600 dark:text-slate-300 text-justify md:text-left">{it.a}</p>
-                  </div>
-                </div>
-              </details>
-            ))}
-          </div>
-        </details>
-      </div>
-    </section>
+    <Card className="faq">
+      <details id="faq">
+        <summary>
+          <span>Explore Our FAQs</span>
+          <ChevronDown size={22} aria-hidden />
+        </summary>
+        <div className="qs">
+          {items.map(it => (
+            <details key={it.q}>
+              <summary>
+                <span>{it.q}</span>
+                <ChevronDown size={18} aria-hidden />
+              </summary>
+              <p>{it.a}</p>
+            </details>
+          ))}
+        </div>
+      </details>
+    </Card>
   );
 }

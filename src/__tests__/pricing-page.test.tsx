@@ -6,12 +6,17 @@ import { serverRender } from './server-render';
 
 const { default: PricingPage } = await import('@/pages/pricing');
 
+const HABITS: Record<string, Pick<CatalogPlan, 'habitsMax' | 'habitsUnlimited'>> = {
+  free: { habitsMax: 6, habitsUnlimited: false },
+  pro: { habitsMax: 17, habitsUnlimited: false },
+  ultimate: { habitsMax: null, habitsUnlimited: true },
+};
+
 const plan = (key: string, freezeBase: number, freezePolicy?: string): CatalogPlan => ({
   key,
   priceCents: 0,
   currency: 'USD',
-  habitsMax: null,
-  habitsUnlimited: false,
+  ...HABITS[key],
   skipsMonthly: 3,
   vacationWindowsYearly: 0,
   vacationMaxDays: 0,
@@ -36,8 +41,8 @@ function renderPricing(plans: ResultSerial<CatalogPlan[], Problem>) {
   const text = serverRender('/pricing', PricingPage, { plans })
     .body.replace(/&#x27;/g, "'")
     .replace(/<!-- -->/g, '');
-  const proAt = text.indexOf('Pro — Everything in Free');
-  const ultimateAt = text.indexOf('Ultimate — Everything in Pro');
+  const proAt = text.indexOf('Everything in Free, plus');
+  const ultimateAt = text.indexOf('Everything in Pro, plus');
   const ultimateEnd = text.indexOf('Get Ultimate');
   return {
     text,
@@ -55,6 +60,12 @@ describe('/pricing plan limits', () => {
     expect(free.length).toBeGreaterThan(0);
     expect(pro.length).toBeGreaterThan(0);
     expect(ultimate.length).toBeGreaterThan(0);
+  });
+
+  it('takes the habit limits from the catalog', () => {
+    expect(free).toContain('>6 habits with streak tracking<');
+    expect(pro).toContain('>Up to 17 habits<');
+    expect(ultimate).toContain('>Unlimited habits<');
   });
 
   it('lists 3 / 5 / 10 skips a month', () => {
@@ -128,6 +139,7 @@ describe('/pricing freezes', () => {
     expect(ultimate).toContain('>Automatic freeze protection<');
     expect(free).not.toMatch(/freeze/i);
     expect(text).not.toMatch(/\d+ freezes|Start with|perfect week/);
+    expect(text).not.toMatch(/\d+ habits/);
   });
 
   it('shows no account balance on the public page', () => {

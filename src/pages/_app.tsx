@@ -1,4 +1,5 @@
 import '@/styles/globals.css';
+import '@/styles/skin.css';
 import type { AppProps } from 'next/app';
 import { DefaultSeo } from 'next-seo';
 import { EmptyStateLottie, LoadingLottie } from '@/components/lottie/presets';

@@ -9,11 +9,11 @@ import HowItWorksV2 from '@/components/landing/HowItWorksV2';
 import RealResults from '@/components/landing/RealResults';
 import SocialProof from '@/components/landing/SocialProof';
 import FinalCTA from '@/components/landing/FinalCTA';
-import ScrollReveal from '@/lib/animations/ScrollReveal';
 import FAQ from '@/components/landing/FAQ';
 import { usePlausible } from '@/lib/tracker/usePlausible';
 import { TrackingEvents } from '@/lib/events';
 import { useStakesOn } from '@/lib/features';
+import { Sec } from '@/components/skin/art';
 
 export default function HomePage() {
   const track = usePlausible();
@@ -26,7 +26,7 @@ export default function HomePage() {
   return (
     <>
       <Head>
-        <title>LazyTax — Build habits that stick</title>
+        <title>LazyTax: Build habits that stick</title>
         <meta
           name="description"
           content={
@@ -36,28 +36,21 @@ export default function HomePage() {
           }
         />
       </Head>
-      <ScrollReveal />
       <Hero />
       <Differentiation />
       <HowItWorksV2 />
       <RealResults />
-      <SocialProof />
-      <FinalCTA />
-      <section className="py-6 sm:py-8 bg-slate-50/50 dark:bg-slate-900/50" data-reveal>
-        <div className="container mx-auto px-6 sm:px-8 max-w-5xl text-center md:text-left">
-          <p className="text-sm text-slate-600 dark:text-slate-300">
-            Curious about the science behind LazyTax?{' '}
-            <Link
-              href="/research"
-              onClick={handleReferencesClick}
-              className="text-violet-600 dark:text-violet-400 font-semibold hover:underline"
-            >
-              View the full research references →
-            </Link>
-          </p>
-        </div>
-      </section>
-      <FAQ />
+      <Sec className="paper">
+        <SocialProof />
+        <FinalCTA />
+        <p className="cur">
+          Curious about the science behind LazyTax?{' '}
+          <Link href="/research" onClick={handleReferencesClick} className="blue" style={{ fontWeight: 700 }}>
+            View the full research references →
+          </Link>
+        </p>
+        <FAQ />
+      </Sec>
     </>
   );
 }

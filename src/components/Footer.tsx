@@ -4,7 +4,7 @@ import { useStakesOn } from '@/lib/features';
 import { Send, Instagram, MessageSquare, Twitter, Mail } from 'lucide-react';
 import { FaDiscord, FaWhatsapp, FaTiktok } from 'react-icons/fa';
 
-export function Footer() {
+export function Footer({ skin = false }: { skin?: boolean }) {
   const { common } = useConfig();
   const stakes = useStakesOn();
   const appName = common.app.name;
@@ -52,6 +52,70 @@ export function Footer() {
       icon: Mail,
     },
   ];
+
+  if (skin) {
+    // The footer on the painted pages (src/styles/skin.css): the same words and links on paper.
+    const main = [
+      { href: '/?stay=true', label: 'Home' },
+      { href: '/pricing', label: 'Pricing' },
+      ...(stakes ? [{ href: '/charities', label: 'Charities' }] : []),
+      { href: '/blog', label: 'Blog' },
+      { href: '/research', label: 'Research' },
+      { href: '/?stay=true#faq', label: 'FAQ' },
+    ];
+    const legal = [
+      { href: '/legal/privacy', label: 'Privacy' },
+      { href: '/legal/terms', label: 'Terms' },
+      { href: '/legal/refund', label: 'Refunds' },
+    ];
+    return (
+      <footer className="foot0">
+        <b>{appName}</b>
+        <p>
+          DurianCloud LLC
+          <br />
+          2108 N Street, #15772
+          <br />
+          Sacramento, CA 95816, United States
+        </p>
+        <p className="cw">Connect with us</p>
+        <ul className="soc">
+          {socialLinks.map(s => (
+            <li key={s.name}>
+              <a href={s.url} target="_blank" rel="noopener noreferrer" aria-label={s.name}>
+                <s.icon aria-hidden />
+                <span className="nm">{s.name}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p>
+          <a href="mailto:support@lazytax.club">support@lazytax.club</a>
+        </p>
+        <nav aria-label="Footer navigation">
+          <ul className="lk">
+            {main.map(l => (
+              <li key={l.href}>
+                <Link href={l.href}>{l.label}</Link>
+              </li>
+            ))}
+          </ul>
+          <ul className="lk">
+            {legal.map(l => (
+              <li key={l.href}>
+                <Link href={l.href}>{l.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <p className="cr">
+          © {year} {appName}. All rights reserved.
+          <br />
+          Registered business in the United States
+        </p>
+      </footer>
+    );
+  }
 
   return (
     <footer className="border-t border-slate-200 dark:border-slate-800 bg-white/90 dark:bg-slate-900/90">

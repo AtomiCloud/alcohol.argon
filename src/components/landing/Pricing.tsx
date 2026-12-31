@@ -1,11 +1,10 @@
-import { useState } from 'react';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { HelpCircle } from 'lucide-react';
-import Image from 'next/image';
+import { type ReactNode, useState } from 'react';
+import { ChevronRight, CircleHelp, Minus } from 'lucide-react';
 import { Tooltip } from 'react-tooltip';
 import 'react-tooltip/dist/react-tooltip.css';
+import { Card, Motes, Perk, Scene } from '@/components/skin/art';
+import { GoButton } from '@/components/skin/GoButton';
+import { UltimatePic } from '@/components/skin/pictures';
 import { TIER_LIMITS, type PaidTier, type Tier } from '@/lib/billing/pricing';
 import { type CatalogPlan, isV2FreezePolicy, planFreezeCopy } from '@/lib/billing/freeze-copy';
 import { useStakesOn } from '@/lib/features';
@@ -15,23 +14,40 @@ const skipTooltip = (stakes: boolean) =>
     ? "Voluntary skipping of a habit. Won't damage your streak or charge you. Manual use only."
     : "Voluntary skipping of a habit. Won't damage your streak. Manual use only.";
 
+/** The habit limit on a plan card, from the live catalog; with no catalog it names no number. */
+function habitsLabel(plans: CatalogPlan[] | null, tier: Tier): string {
+  const plan = plans?.find(p => p.key === tier);
+  if (plan?.habitsUnlimited) return 'Unlimited habits';
+  const max = plan?.habitsMax;
+  if (max != null && max > 0) return tier === 'free' ? `${max} habits with streak tracking` : `Up to ${max} habits`;
+  if (tier === 'free') return 'Habits with streak tracking';
+  return tier === 'pro' ? 'More habits' : 'Unlimited habits';
+}
+
+/** A plan line with a ? that opens its explanation. */
+function Help({ label, tooltip }: { label: ReactNode; tooltip: string }) {
+  return (
+    <>
+      <span>{label}</span>
+      <button
+        type="button"
+        aria-label={`About ${typeof label === 'string' ? label : 'this'}: ${tooltip}`}
+        className="help"
+        data-tooltip-id="pricing-tooltip"
+        data-tooltip-content={tooltip}
+        data-tooltip-place="top"
+      >
+        <CircleHelp size={15} aria-hidden />
+      </button>
+    </>
+  );
+}
+
 function LimitItem({ label, tooltip }: { label: string; tooltip: string }) {
   return (
-    <li>
-      <span className="inline-flex items-center gap-1">
-        <span>{label}</span>
-        <button
-          type="button"
-          aria-label={`About ${label}: ${tooltip}`}
-          className="rounded-full cursor-help focus-visible:outline focus-visible:outline-2 focus-visible:outline-violet-500"
-          data-tooltip-id="pricing-tooltip"
-          data-tooltip-content={tooltip}
-          data-tooltip-place="top"
-        >
-          <HelpCircle className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500" aria-hidden />
-        </button>
-      </span>
-    </li>
+    <Perk>
+      <Help label={label} tooltip={tooltip} />
+    </Perk>
   );
 }
 
@@ -52,16 +68,31 @@ function VacationsItem({ tier }: { tier: PaidTier }) {
 
 function FreezeItem({ plans, tier }: { plans: CatalogPlan[] | null; tier: Tier }) {
   const copy = planFreezeCopy(plans, tier);
-  return copy && <LimitItem label={copy.label} tooltip={copy.tooltip} />;
+  if (!copy) return null;
+  // No freezes on Free: a dash, not a tick.
+  if (copy.label === 'No freezes') {
+    return (
+      <li className="perk">
+        <Minus size={21} style={{ color: 'var(--dash)', flex: 'none', marginTop: 2 }} aria-hidden />
+        <span className="mut">
+          <Help label={copy.label} tooltip={copy.tooltip} />
+        </span>
+      </li>
+    );
+  }
+  return <LimitItem label={copy.label} tooltip={copy.tooltip} />;
 }
 
 // The freeze rules behind the option-B card copy. Shown only when zinc says that policy is live.
 function FreezeRules({ plans }: { plans: CatalogPlan[] }) {
   const cap = (tier: PaidTier) => plans.find(p => p.key === tier)?.freezeBase ?? 0;
   return (
-    <details className="mt-6 rounded-xl border border-slate-200 dark:border-slate-700 bg-white/80 dark:bg-slate-800/60 p-4 text-sm text-slate-700 dark:text-slate-300">
-      <summary className="cursor-pointer font-semibold text-slate-900 dark:text-white">How do freezes work?</summary>
-      <ul className="mt-3 list-disc pl-5 space-y-1.5">
+    <details className="fz">
+      <summary>
+        <ChevronRight size={19} aria-hidden />
+        How do freezes work?
+      </summary>
+      <ul>
         <li>A freeze is used automatically on a day you miss. One freeze protects all your habits that day.</li>
         <li>
           Pro starts with {cap('pro')} and Ultimate with {cap('ultimate')}. You get them once per account: renewing,
@@ -79,250 +110,168 @@ function FreezeRules({ plans }: { plans: CatalogPlan[] }) {
   );
 }
 
+const PRICE = {
+  monthly: { pro: { original: 9.99, launch: 4.99 }, ultimate: { original: 14.99, launch: 7.99 } },
+  annual: { pro: { original: 109.99, launch: 54.99 }, ultimate: { original: 159.99, launch: 74.99 } },
+} as const;
+
+const fmt = (n: number) => n.toFixed(2);
+
+function PaidPrice({ tier, period }: { tier: PaidTier; period: 'monthly' | 'annual' }) {
+  const p = PRICE[period][tier];
+  return (
+    <>
+      <div className="price">
+        USD ${fmt(p.launch)}
+        <small> /{period === 'monthly' ? 'month' : 'year'}</small>
+      </div>
+      <p className="was">
+        <s>${fmt(p.original)}</s> Launch price, locked in forever
+      </p>
+      {period === 'annual' && (
+        <p className="soon">Annual billing coming soon. Billed monthly at launch prices for now.</p>
+      )}
+    </>
+  );
+}
+
+const PLAN_INK = { free: 11, pro: 23, ultimate: 37 };
+
 export default function Pricing({ plans = null }: { plans?: CatalogPlan[] | null }) {
   const [period, setPeriod] = useState<'monthly' | 'annual'>('monthly');
   const stakes = useStakesOn();
 
-  const PRICE = {
-    monthly: {
-      pro: { original: 9.99, launch: 4.99 },
-      ultimate: { original: 14.99, launch: 7.99 },
-    },
-    annual: {
-      pro: { original: 109.99, launch: 54.99 },
-      ultimate: { original: 159.99, launch: 74.99 },
-    },
-  } as const;
-
-  const fmt = (n: number) => n.toFixed(2);
-
   return (
-    <section
-      id="pricing"
-      className="relative overflow-hidden pt-12 pb-16 sm:pt-16 sm:pb-20 bg-gradient-to-br from-orange-50 via-white to-violet-50 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950"
-      data-reveal
-    >
-      <div
-        className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_bottom_left,_rgba(15,118,110,0.18),_transparent_45%)]"
-        aria-hidden
-      />
-      <div className="container mx-auto px-6 sm:px-8 max-w-6xl rounded-3xl border border-white/60 dark:border-slate-800/60 bg-white/90 dark:bg-slate-900/85 backdrop-blur-sm shadow-2xl py-12 sm:py-16">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+    <section id="pricing" className="sec flat pr0">
+      <div className="wide">
+        <div className="ph">
           <div>
-            <h2 className="font-heading text-3xl sm:text-4xl lg:text-4xl font-bold text-slate-900 dark:text-white text-center md:text-left">
-              Pricing plans for every habit builder
-            </h2>
-            <p className="mt-2 text-slate-600 dark:text-slate-300 text-base sm:text-lg text-center md:text-left max-w-2xl mx-auto md:mx-0">
-              Launch discount: Lock in these prices forever when you subscribe now.
-            </p>
+            <h2 className="hand h2">Pricing plans for every habit builder</h2>
+            <p className="lead">Launch discount: Lock in these prices forever when you subscribe now.</p>
           </div>
-          <div className="flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 rounded-md p-1 w-fit mx-auto md:mx-0">
-            <button
-              type="button"
-              onClick={() => setPeriod('monthly')}
-              className={`${period === 'monthly' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow' : 'text-slate-600 dark:text-slate-300'} px-3 py-1.5 rounded-sm text-sm font-medium`}
-              aria-pressed={period === 'monthly'}
-            >
+          <div className="seg">
+            <button type="button" onClick={() => setPeriod('monthly')} aria-pressed={period === 'monthly'}>
               Monthly
             </button>
-            <button
-              type="button"
-              onClick={() => setPeriod('annual')}
-              className={`${period === 'annual' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow' : 'text-slate-600 dark:text-slate-300'} px-3 py-1.5 rounded-sm text-sm font-medium`}
-              aria-pressed={period === 'annual'}
-            >
+            <button type="button" onClick={() => setPeriod('annual')} aria-pressed={period === 'annual'}>
               Annual
             </button>
           </div>
         </div>
-        <div className="mt-6 grid gap-5 grid-cols-1 md:grid-cols-3 items-stretch">
-          <Card className="border-slate-200 dark:border-slate-700 bg-white/95 dark:bg-slate-800/80 shadow-md h-full flex flex-col">
-            <CardHeader>
-              <CardTitle className="text-slate-900 dark:text-white">Free Forever</CardTitle>
-              <CardDescription>Perfect for getting started</CardDescription>
-            </CardHeader>
-            <CardContent className="text-slate-700 dark:text-slate-300 mt-auto">
-              <ul className="list-disc pl-5 space-y-1.5 text-sm">
-                <li>5 habits with streak tracking</li>
-                <li>{stakes ? 'Optional stakes (you control amount)' : 'Friend accountability'}</li>
-                <SkipsItem tier="free" />
-                <FreezeItem plans={plans} tier="free" />
-              </ul>
-            </CardContent>
-          </Card>
-          <Card className="relative border-violet-300 dark:border-violet-900/40 bg-gradient-to-b from-violet-500/10 to-transparent shadow-lg h-full flex flex-col">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 flex gap-2 z-20">
-              <span className="rounded-full bg-violet-600 text-white text-xs font-semibold px-3 py-1 whitespace-nowrap">
-                Most Popular
-              </span>
-              <span className="rounded-full bg-violet-600/90 text-white text-xs font-semibold px-3 py-1 whitespace-nowrap">
-                Launch Exclusive
-              </span>
+        <div className="g3 pls">
+          <Card className="pl free" seed={PLAN_INK.free}>
+            <div className="pltop">
+              <div className="price">Free Forever</div>
+              <p className="mut sb">Perfect for getting started</p>
             </div>
-            <CardHeader>
-              <CardTitle className="text-slate-900 dark:text-white">
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-2xl">USD ${fmt(PRICE[period].pro.launch)}</span>
-                    <span className="text-xs text-slate-500">/{period === 'monthly' ? 'month' : 'year'}</span>
-                  </div>
-                  <span className="text-xs font-normal text-violet-600 dark:text-violet-400">
-                    <span className="line-through text-slate-400 mr-1">${fmt(PRICE[period].pro.original)}</span>
-                    Launch price — lock in forever
-                  </span>
-                </div>
-              </CardTitle>
-              <CardDescription>Pro — Everything in Free, plus:</CardDescription>
-              {period === 'annual' && (
-                <div className="text-[11px] text-violet-700 dark:text-violet-300 mt-1">
-                  Annual billing coming soon — billed monthly at launch prices for now.
-                </div>
-              )}
-            </CardHeader>
-            <CardContent className="text-slate-700 dark:text-slate-300 mt-auto">
-              <ul className="list-disc pl-5 space-y-1.5 text-sm">
-                <li>Up to 15 habits</li>
-                <SkipsItem tier="pro" />
-                <VacationsItem tier="pro" />
-                <FreezeItem plans={plans} tier="pro" />
-                <li>
-                  <span className="inline-flex items-center gap-1">
-                    <span>Flexible habits</span>
-                    <HelpCircle
-                      className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 cursor-help"
-                      data-tooltip-id="pricing-tooltip"
-                      data-tooltip-content="Set goals like '3 times per week' instead of daily. Perfect for gym, meditation, or any habit that doesn't need to be daily."
-                      data-tooltip-place="top"
-                    />
-                  </span>
-                </li>
-                <li>Tuned notifications</li>
-                <li>Milestone rewards (free months)</li>
-                {stakes && <li>We donate USD $5 at 100 days</li>}
-              </ul>
-              <Button asChild className="mt-4 w-full bg-violet-600 hover:bg-violet-700 text-white">
-                <Link href="/billing/checkout?tier=pro">Get Pro</Link>
-              </Button>
-            </CardContent>
+            <ul>
+              <Perk>{habitsLabel(plans, 'free')}</Perk>
+              <Perk>{stakes ? 'Optional stakes (you control amount)' : 'Friend accountability'}</Perk>
+              <SkipsItem tier="free" />
+              <FreezeItem plans={plans} tier="free" />
+            </ul>
           </Card>
-          {/* Ultimate card in same grid */}
-          <Card className="relative border-amber-300 dark:border-amber-900/40 bg-gradient-to-b from-amber-500/10 to-transparent shadow-lg h-full flex flex-col">
-            <div className="absolute -top-3 left-1/2 -translate-x-1/2 flex gap-2 z-20">
-              <span className="rounded-full bg-amber-600 text-white text-xs font-semibold px-3 py-1 whitespace-nowrap">
-                Best Value
-              </span>
-              <span className="rounded-full bg-amber-600/90 text-white text-xs font-semibold px-3 py-1 whitespace-nowrap">
-                Launch Exclusive
-              </span>
+          <Card className="pl pro" seed={PLAN_INK.pro}>
+            <div className="tags">
+              <span>Most Popular</span>
+              <span>Launch Exclusive</span>
             </div>
-            <CardHeader>
-              <CardTitle className="text-slate-900 dark:text-white">
-                <div className="flex flex-col gap-1">
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-2xl">USD ${fmt(PRICE[period].ultimate.launch)}</span>
-                    <span className="text-xs text-slate-500">/{period === 'monthly' ? 'month' : 'year'}</span>
-                  </div>
-                  <span className="text-xs font-normal text-amber-700 dark:text-amber-400">
-                    <span className="line-through text-slate-400 mr-1">${fmt(PRICE[period].ultimate.original)}</span>
-                    Launch price — lock in forever
-                  </span>
-                </div>
-              </CardTitle>
-              <CardDescription>Ultimate — Everything in Pro, plus:</CardDescription>
-              {period === 'annual' && (
-                <div className="text-[11px] text-amber-700 dark:text-amber-300 mt-1">
-                  Annual billing coming soon — billed monthly at launch prices for now.
-                </div>
+            <PaidPrice tier="pro" period={period} />
+            <p className="mut sb">
+              <b>Pro.</b> Everything in Free, plus:
+            </p>
+            <ul>
+              <Perk>{habitsLabel(plans, 'pro')}</Perk>
+              <SkipsItem tier="pro" />
+              <VacationsItem tier="pro" />
+              <FreezeItem plans={plans} tier="pro" />
+              <LimitItem
+                label="Flexible habits"
+                tooltip="Set goals like '3 times per week' instead of daily. Perfect for gym, meditation, or any habit that doesn't need to be daily."
+              />
+              <Perk>Tuned notifications</Perk>
+              <Perk>Milestone rewards (free months)</Perk>
+              {stakes && <Perk>We donate USD $5 at 100 days</Perk>}
+            </ul>
+            <GoButton href="/billing/checkout?tier=pro">Get Pro</GoButton>
+          </Card>
+          <Card className="pl ult" seed={PLAN_INK.ultimate}>
+            <div className="tags">
+              <span>Best Value</span>
+              <span>Launch Exclusive</span>
+            </div>
+            <PaidPrice tier="ultimate" period={period} />
+            <p className="mut sb">
+              <b>Ultimate.</b> Everything in Pro, plus:
+            </p>
+            <ul>
+              <Perk>{habitsLabel(plans, 'ultimate')}</Perk>
+              <SkipsItem tier="ultimate" />
+              <VacationsItem tier="ultimate" />
+              <FreezeItem plans={plans} tier="ultimate" />
+              {stakes && (
+                <LimitItem
+                  label="Debt cap"
+                  tooltip="Set a maximum amount you can donate per month. This prevents overspending and gives you full control over your budget."
+                />
               )}
-            </CardHeader>
-            <CardContent className="text-slate-700 dark:text-slate-300 mt-auto">
-              <ul className="list-disc pl-5 space-y-1.5 text-sm">
-                <li>Unlimited habits</li>
-                <SkipsItem tier="ultimate" />
-                <VacationsItem tier="ultimate" />
-                <FreezeItem plans={plans} tier="ultimate" />
-                {stakes && (
-                  <li>
-                    <span className="inline-flex items-center gap-1">
-                      <span>Debt cap</span>
-                      <HelpCircle
-                        className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 cursor-help"
-                        data-tooltip-id="pricing-tooltip"
-                        data-tooltip-content="Set a maximum amount you can donate per month. This prevents overspending and gives you full control over your budget."
-                        data-tooltip-place="top"
-                      />
-                    </span>
-                  </li>
-                )}
-                <li>
-                  <span className="inline-flex items-center gap-1">
-                    <span>Future device sync</span>
-                    <HelpCircle
-                      className="h-3.5 w-3.5 text-slate-400 dark:text-slate-500 cursor-help"
-                      data-tooltip-id="pricing-tooltip"
-                      data-tooltip-content="Sync with Garmin, Apple Watch, todo lists, and other productivity tools. Coming soon."
-                      data-tooltip-place="top"
-                    />
-                  </span>
-                </li>
-                {stakes && <li>We donate USD $15 at 100 days</li>}
-                <li>Priority support</li>
-              </ul>
-              <Button asChild className="mt-4 w-full bg-amber-600 hover:bg-amber-700 text-white">
-                <Link href="/billing/checkout?tier=ultimate">Get Ultimate</Link>
-              </Button>
-            </CardContent>
+              <LimitItem
+                label="Future device sync"
+                tooltip="Sync with Garmin, Apple Watch, todo lists, and other productivity tools. Coming soon."
+              />
+              {stakes && <Perk>We donate USD $15 at 100 days</Perk>}
+              <Perk>Priority support</Perk>
+            </ul>
+            <GoButton two href="/billing/checkout?tier=ultimate">
+              Get Ultimate
+            </GoButton>
           </Card>
         </div>
 
         {isV2FreezePolicy(plans) && <FreezeRules plans={plans} />}
 
-        <div className="mt-6 rounded-xl border border-orange-200 dark:border-orange-900/40 p-6 bg-gradient-to-tr from-orange-500/10 to-violet-500/10 shadow-lg grid md:grid-cols-2 gap-4 items-center">
+        <div className="lau">
+          <div className="clip" aria-hidden>
+            <Scene
+              d={[0.735, -190, -275]}
+              p={[0.62, -690, -60]}
+              dStyle={{ inset: 0 }}
+              pStyle={{
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: 490,
+                WebkitMask: 'linear-gradient(transparent 12%,#000 55%)',
+                mask: 'linear-gradient(transparent 12%,#000 55%)',
+              }}
+              inBox
+            />
+            <i className="veil" />
+            <Motes className="only-d" n={16} seed={13} style={{ left: 560, top: 30, width: 470, height: 280 }} />
+            <Motes className="only-p" n={9} seed={13} style={{ left: 40, bottom: 10, width: 270, height: 190 }} />
+          </div>
           <div>
-            <p className="text-slate-900 dark:text-white font-semibold text-xl flex items-center gap-2">
-              🚀{' '}
-              <span className="bg-gradient-to-r from-orange-600 to-violet-600 bg-clip-text text-transparent">
-                Launch Discount — Lock It In
-              </span>
-            </p>
-            <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
-              Join now to lock in the launch price forever and unlock limited, high-touch perks:
-            </p>
-            <div className="mt-3 space-y-2 text-slate-700 dark:text-slate-300">
-              <div className="flex items-start gap-2">
-                <span className="px-2 py-0.5 rounded bg-slate-500/15 text-slate-700 dark:text-slate-200 text-xs font-semibold shrink-0">
-                  All
-                </span>
+            <h3 className="hand">Launch Discount: Lock It In</h3>
+            <p className="mut">Join now to lock in the launch price forever and unlock limited, high-touch perks:</p>
+            {[
+              ['Founders Badge:', 'A profile tag that celebrates founding members'],
+              ['Priority support:', 'Direct line to the team with fast-track responses'],
+              ['Feature influence:', 'Vote on upcoming features and join private betas'],
+            ].map(([t, d]) => (
+              <p key={t} className="al">
+                <span className="chip sky">All</span>
                 <span>
-                  <strong>Founders Badge:</strong> A profile tag that celebrates founding members
+                  <b>{t}</b> {d}
                 </span>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-semibold shrink-0">
-                  All
-                </span>
-                <span>
-                  <strong>Priority support:</strong> Direct line to the team with fast-track responses
-                </span>
-              </div>
-              <div className="flex items-start gap-2">
-                <span className="px-2 py-0.5 rounded bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300 text-xs font-semibold shrink-0">
-                  All
-                </span>
-                <span>
-                  <strong>Feature influence:</strong> Vote on upcoming features and join private betas
-                </span>
-              </div>
-            </div>
+              </p>
+            ))}
           </div>
-          <div className="relative aspect-[16/10] w-full">
-            <Image src="/images/rocky-fs8.png" alt="Launch bonus analytics showcase" fill className="object-contain" />
-          </div>
+          <UltimatePic />
         </div>
       </div>
       <Tooltip
         id="pricing-tooltip"
-        className="max-w-[200px] !bg-slate-900 dark:!bg-slate-100 !text-white dark:!text-slate-900 !opacity-100 z-50"
+        className="max-w-[220px] !bg-slate-900 dark:!bg-slate-100 !text-white dark:!text-slate-900 !opacity-100 z-50"
         clickable
         openOnClick
         closeOnEsc
