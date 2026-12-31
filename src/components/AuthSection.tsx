@@ -3,13 +3,16 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { SignInCTA } from '@/components/ui/sign-in-cta';
 import { useClaims } from '@/lib/auth/providers';
 import { ProfileDropdown } from './ProfileDropdown';
+import { GoButton } from './skin/GoButton';
 
 interface AuthSectionProps {
   isMobile?: boolean;
   onMenuClose?: () => void;
+  /** On the painted pages: a raised paper "Sign in". */
+  skin?: boolean;
 }
 
-export function AuthSection({ isMobile = false, onMenuClose }: AuthSectionProps) {
+export function AuthSection({ isMobile = false, onMenuClose, skin = false }: AuthSectionProps) {
   const [t, v] = useClaims();
 
   if (t === 'err') return null;
@@ -39,6 +42,14 @@ export function AuthSection({ isMobile = false, onMenuClose }: AuthSectionProps)
         isMobile={isMobile}
         onMenuClose={onMenuClose}
       />
+    );
+  }
+
+  if (skin) {
+    return (
+      <GoButton sm href="/api/logto/sign-in">
+        Sign in
+      </GoButton>
     );
   }
 

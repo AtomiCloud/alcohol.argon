@@ -1,5 +1,4 @@
 import {
-  CheckCircle2,
   Zap,
   Shield,
   Heart,
@@ -14,7 +13,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useStakesOn } from '@/lib/features';
-import { Badge } from '@/components/ui/badge';
+import { Art, Card, Sec } from '@/components/skin/art';
 
 type FeatureTier = 'pro' | 'ultimate' | 'both';
 
@@ -80,7 +79,7 @@ const features: Feature[] = [
   {
     icon: Calendar,
     title: 'Flexible Habits',
-    description: 'Set "X times per week" instead of daily.',
+    description: 'Set “X times per week” instead of daily.',
     tier: 'both',
     tooltipText: 'Available in Pro and Ultimate plans',
   },
@@ -115,70 +114,46 @@ const features: Feature[] = [
   },
 ];
 
-const TierBadges = ({ tier }: { tier: FeatureTier }) => {
-  return (
-    <div className="flex gap-1.5 mt-2 items-center">
-      {(tier === 'pro' || tier === 'both') && (
-        <Badge
-          variant="secondary"
-          className="bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/20"
-        >
-          Pro
-        </Badge>
-      )}
-      {(tier === 'ultimate' || tier === 'both') && (
-        <Badge
-          variant="secondary"
-          className="bg-orange-500/10 text-orange-700 dark:text-orange-300 border-orange-500/20"
-        >
-          Ultimate
-        </Badge>
-      )}
-    </div>
-  );
-};
+// Tile colours, in turn: sky, amber, rose.
+const TINT = [
+  ['var(--sky)', 'var(--skyi)'],
+  ['var(--amber)', 'var(--amberi)'],
+  ['var(--rose)', 'var(--rosei)'],
+];
 
 export default function FeaturesSummary() {
   const stakes = useStakesOn();
   const shown = stakes ? features : features.filter(f => !f.stakesOnly).map(f => ({ ...f, ...f.off }));
   return (
-    <section className="relative overflow-hidden py-16 sm:py-20" data-reveal>
-      <div
-        className="absolute inset-0 -z-10 bg-gradient-to-br from-violet-500/5 via-orange-500/5 to-emerald-500/5 pointer-events-none"
-        aria-hidden
-      />
-      <div className="container mx-auto px-6 sm:px-8 max-w-6xl">
-        <div className="text-center md:text-left">
-          <h2 className="font-heading text-3xl sm:text-4xl lg:text-4xl font-bold text-slate-900 dark:text-white">
-            Everything you need to build lasting habits
-          </h2>
-          <p className="mt-2 text-slate-600 dark:text-slate-300 text-base sm:text-lg max-w-2xl mx-auto md:mx-0">
-            A complete system designed to help you succeed, from day one to day 500 and beyond.
-          </p>
-        </div>
-        <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {shown.map((feature, idx) => {
-            const Icon = feature.icon;
-            return (
-              <div
-                key={feature.title}
-                className="rounded-xl border border-slate-200 dark:border-slate-700 p-5 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm shadow-sm hover:shadow-md transition-shadow"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="rounded-lg bg-gradient-to-br from-violet-500/10 to-orange-500/10 p-2 shrink-0">
-                    <Icon className="h-5 w-5 text-violet-600 dark:text-violet-400" />
-                  </div>
-                  <div className="flex-1">
-                    <h3 className="font-semibold text-slate-900 dark:text-white text-base">{feature.title}</h3>
-                    <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">{feature.description}</p>
-                    {feature.tier && <TierBadges tier={feature.tier} />}
-                  </div>
-                </div>
+    <Sec className="flat">
+      <h2 className="hand h2">Everything you need to build lasting habits</h2>
+      <p className="lead">A complete system designed to help you succeed, from day one to day 500 and beyond.</p>
+      <div className="g3 fe">
+        {shown.map((feature, idx) => {
+          const Icon = feature.icon;
+          const [bg, fg] = TINT[idx % 3];
+          return (
+            <Card key={feature.title} className="c0">
+              <span className="tile" style={{ background: bg, color: fg }}>
+                <Icon />
+              </span>
+              <div>
+                <h3>{feature.title}</h3>
+                <p className="mut">{feature.description}</p>
+                {feature.tier && (
+                  <p className="bd">
+                    {feature.tier !== 'ultimate' && <span className="chip sky">Pro</span>}
+                    <span className="chip amb">Ultimate</span>
+                  </p>
+                )}
               </div>
-            );
-          })}
+            </Card>
+          );
+        })}
+        <div className="wz">
+          <Art name="sleep" width={330} />
         </div>
       </div>
-    </section>
+    </Sec>
   );
 }

@@ -1,10 +1,10 @@
-import Image from 'next/image';
 import { NextSeo } from 'next-seo';
 import type { GetServerSidePropsResult } from 'next';
 import { useConfig } from '@/adapters/external/Provider';
 import { withServerSideAtomi } from '@/adapters/atomi/next';
 import { buildTime } from '@/adapters/external/core';
 import { usePageSEO } from '@/lib/seo';
+import { InviteScene } from '@/components/skin/InviteScene';
 import { fetchQuestsOn, handoffLink, platformOf, StoreLink, storeUrl } from '@/lib/store-link';
 
 export { platformOf, storeUrl } from '@/lib/store-link';
@@ -95,17 +95,7 @@ function words(state: LinkState, appName: string): { title: string; line: string
 
 /** A friend's face: their first letter in a ring, as in the app. */
 function Face({ children, open }: { children: string; open?: boolean }) {
-  return (
-    <span
-      className={
-        open
-          ? 'grid size-11 place-items-center rounded-full border-2 border-dashed border-[#a8937f] bg-[#fffcf4] text-lg font-bold text-[#513523] dark:border-[#8d8898] dark:bg-[#363647] dark:text-[#fff3e2]'
-          : 'grid size-11 place-items-center rounded-full bg-[#b3e3ff] text-lg font-bold text-[#513523] shadow-[inset_0_0_0_3px_#416078] dark:bg-[#215078] dark:text-[#fff3e2] dark:shadow-[inset_0_0_0_3px_#85caff]'
-      }
-    >
-      {children}
-    </span>
-  );
+  return <span className={open ? 'face new' : 'face ok'}>{children}</span>;
 }
 
 export default function QuestInvitePage({ code, state, store, copyLink = null, appLink }: Props) {
@@ -126,44 +116,24 @@ export default function QuestInvitePage({ code, state, store, copyLink = null, a
   return (
     <>
       <NextSeo {...seo} />
-      <section className="relative flex min-h-svh flex-col items-center bg-[#fff3de] px-3.5 pb-6 pt-12 text-[#513523] [background-image:radial-gradient(circle_at_4%_72%,#ffe4b1,transparent_62%),radial-gradient(circle_at_98%_20%,#d4efff,transparent_55%)] dark:bg-[#262638] dark:text-[#fff3e2] dark:[background-image:radial-gradient(circle_at_4%_72%,#503125,transparent_62%),radial-gradient(circle_at_98%_20%,#203451,transparent_55%)]">
-        <div className="flex w-full max-w-[362px] flex-1 flex-col">
-          <Image
-            src="/images/wisp-hello.webp"
-            alt="Wisp the sloth waves hello"
-            width={176}
-            height={188}
-            priority
-            className="mx-auto mt-6"
-          />
-          <h1 className="pb-1.5 pt-3.5 text-center font-['Gaegu',cursive] text-[34px] font-bold leading-[1.08] [word-spacing:-0.17em]">
-            {title}
-          </h1>
-          {line && <p className="text-center text-[15px] leading-[1.4] text-[#6f5747] dark:text-[#ddd3c8]">{line}</p>}
-          {full && (
-            <p className="pt-3 text-center text-lg leading-[1.35] [text-wrap:balance]">
-              Start the same one with your friends.
-            </p>
-          )}
+      <section className="paper inv">
+        <InviteScene />
+        <div className="col">
+          <h1 className="hand">{title}</h1>
+          {line && <p className="mut">{line}</p>}
+          {full && <p style={{ paddingTop: 12, fontSize: 18 }}>Start the same one with your friends.</p>}
           {faces && (
-            <div className="mt-4 flex justify-center gap-1.5">
+            <div className="faces" style={{ marginTop: 18 }}>
               <Face>{faces.inviter.charAt(0).toUpperCase()}</Face>
               {faces.memberCount > 1 && <Face open>{`+${faces.memberCount - 1}`}</Face>}
             </div>
           )}
-          <div className="min-h-10 flex-1" />
-          <StoreLink
-            href={store}
-            copy={copyLink}
-            className="flex min-h-[50px] w-full items-center justify-center rounded-[13px] bg-[#416078] px-3.5 py-2 text-base font-semibold text-white shadow-[inset_0_1px_rgba(255,255,255,.28),0_1.5px_#2b3f4f,0_2px_4px_rgba(20,48,74,.15),0_10px_24px_-10px_rgba(20,48,74,.5)] dark:bg-[#85caff] dark:text-[#132f45] dark:shadow-[inset_0_1px_rgba(255,255,255,.28),0_1.5px_#5885a8,0_2px_4px_rgba(20,48,74,.15),0_10px_24px_-10px_rgba(20,48,74,.5)]"
-          >
+          <div className="grow" />
+          <StoreLink href={store} copy={copyLink} className="btn">
             {full ? 'Get the app and start your own' : `Get ${appName}, free`}
           </StoreLink>
           {appLink && state?.kind !== 'ended' && (
-            <a
-              href={appLink}
-              className="mt-2 flex min-h-11 items-center justify-center text-base font-semibold text-[#235b82] dark:text-[#b3e3ff]"
-            >
+            <a href={appLink} className="have">
               I have the app
             </a>
           )}
