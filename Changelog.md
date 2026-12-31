@@ -1,3 +1,16 @@
+## [1.55.0](https://github.com/AtomiCloud/alcohol.argon/compare/v1.54.1...v1.55.0) (2026-12-31)
+
+
+### ✨ Features ✨
+
+* paint the pre-login pages with the new Wisp skin ([0f586c5](https://github.com/AtomiCloud/alcohol.argon/commit/0f586c5f00b7eb7e99ca6c72aa86aa6d524ab358))
+* paint the pre-login pages with the new Wisp skin ([#137](https://github.com/AtomiCloud/alcohol.argon/issues/137)) ([ba80f10](https://github.com/AtomiCloud/alcohol.argon/commit/ba80f10ee4229e93ba7e853974ef4c36bb906b1a))
+
+
+### 🐛 Bug Fixes 🐛
+
+* stretch the brushed hero edge on wide screens ([ec6e34d](https://github.com/AtomiCloud/alcohol.argon/commit/ec6e34d3cfb83397b1ba280f63f312ff6a2a1786))
+
 ## [1.54.1](https://github.com/AtomiCloud/alcohol.argon/compare/v1.54.0...v1.54.1) (2026-12-30)
 
 
