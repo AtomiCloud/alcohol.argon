@@ -1279,10 +1279,10 @@
   .skin .scn.band0 {
     -webkit-mask:
       linear-gradient(var(--mt, #000 0, #000), #000) 0 0/100% calc(100% - 69px) no-repeat,
-      var(--brush) 0 100%/1280px 70px repeat-x;
+      var(--brush) 0 100% / max(1280px, 100%) 70px repeat-x;
     mask:
       linear-gradient(var(--mt, #000 0, #000), #000) 0 0/100% calc(100% - 69px) no-repeat,
-      var(--brush) 0 100%/1280px 70px repeat-x;
+      var(--brush) 0 100% / max(1280px, 100%) 70px repeat-x;
   }
   .skin .scn.band0 {
     --mt: transparent, #0003 25%, #000c 70%;
@@ -1296,10 +1296,10 @@
     .skin .scn.brush {
       -webkit-mask-size:
         100% calc(100% - 45px),
-        820px 46px;
+        max(820px, 100%) 46px;
       mask-size:
         100% calc(100% - 45px),
-        820px 46px;
+        max(820px, 100%) 46px;
     }
   }
   .skin .scn.fade {
